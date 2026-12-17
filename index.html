@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>命定筆電偵探 | 找到你的終極戰力</title>
+    <style>
+        /* === 基礎重置與字體設定 === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+        }
+
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: rgba(20, 27, 45, 0.85);
+            --card-border: rgba(100, 149, 237, 0.25);
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-gold: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.18) 0%, transparent 45%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        /* === 主容器 === */
+        .app-container {
+            width: 100%;
+            max-width: 780px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 30px rgba(59, 130, 246, 0.12);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        /* 頂部光條裝飾 */
+        .app-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+        }
+
+        /* === 頁首標題區 === */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        /* === 進度條 === */
+        .progress-wrapper {
+            margin-bottom: 28px;
+            display: none;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-pink));
+            border-radius: 999px;
+            transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* === 畫面切換動畫 === */
+        .screen {
+            display: none;
+            animation: fadeSlideIn 0.4s ease forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === 開始畫面 === */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            margin: 24px 0 32px;
+        }
+
+        .laptop-svg-hero {
+            width: 220px;
+            height: auto;
+            filter: drop-shadow(0 12px 24px rgba(59, 130, 246, 0.35));
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .pill {
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #cbd5e1;
+        }
+
+        /* === 按鈕樣式 === */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            padding: 15px 28px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 14px 28px -5px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .center-box {
+            text-align: center;
+        }
+
+        /* === 問題與選項卡片 === */
+        .question-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .question-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .option-card {
+            background: rgba(30, 41, 59, 0.65);
+            border: 2px solid rgba(148, 163, 184, 0.18);
+            border-radius: 16px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .option-card:hover {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.12);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -10px rgba(59, 130, 246, 0.4);
+        }
+
+        .option-card:active {
+            transform: translateY(-1px) scale(0.99);
+        }
+
+        .option-icon {
+            font-size: 1.8rem;
+            margin-bottom: 2px;
+        }
+
+        .option-label {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .option-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* === 結果分析動畫 === */
+        .analyzing-box {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .radar-spinner {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            border: 4px solid rgba(59, 130, 246, 0.15);
+            border-top-color: var(--accent-blue);
+            border-right-color: var(--accent-pink);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* === 結果展示區 === */
+        .result-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .match-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .winner-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 2px solid var(--accent-blue);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.35);
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .promo-ribbon {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(244, 63, 94, 0.4);
+        }
+
+        .winner-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .winner-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .app-container {
+                padding: 24px 18px;
+            }
+        }
+
+        .winner-visual {
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border-radius: 16px;
+            padding: 24px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .winner-brand {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .winner-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.4;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .winner-price {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #fb7185;
+            margin-bottom: 12px;
+        }
+
+        .winner-price span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .spec-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .spec-tags {
+                justify-content: center;
+            }
+        }
+
+        .spec-tag {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            color: #e2e8f0;
+        }
+
+        .match-reason {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid var(--accent-blue);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        /* 備選推薦區 */
+        .runner-ups-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .runner-ups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .runner-card {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 14px;
+            transition: transform 0.2s ease;
+        }
+
+        .runner-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(148, 163, 184, 0.4);
+        }
+
+        .runner-match {
+            font-size: 0.75rem;
+            color: #34d399;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .runner-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+
+        .runner-price {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fb7185;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        /* === Toast 訊息提示 (取代 alert) === */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #10b981;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* === 聯絡表單彈窗 (Modal) === */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 13, 22, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 900;
+            animation: fadeSlideIn 0.25s ease forwards;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(20, 27, 45, 0.96);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 26px 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .modal-subtitle {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.45;
+        }
+
+        .selected-product-box {
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: #bfdbfe;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 76px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 頁首 -->
+        <div class="header">
+            <div class="badge">AI 智慧選機挑戰</div>
+            <h1>命定筆電偵探</h1>
+            <p class="subtitle">只要 5 個直覺選擇，從我們的 10 款旗艦與創作者筆電中，找出你的最強神機！</p>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="progress-wrapper" id="progressWrapper">
+            <div class="progress-info">
+                <span id="progressText">第 1 題 / 共 5 題</span>
+                <span id="progressPercent">20%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+
+        <!-- 畫面 1：開始畫面 -->
+        <div class="screen active" id="startScreen">
+            <div class="hero-visual">
+                <!-- 原生 SVG 筆電插圖 -->
+                <svg class="laptop-svg-hero" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="35" y="18" width="170" height="106" rx="10" fill="#1E293B" stroke="url(#grad1)" stroke-width="4"/>
+                    <rect x="45" y="28" width="150" height="86" rx="4" fill="url(#screenGrad)"/>
+                    <path d="M12 126H228C228 135 220 142 210 142H30C20 142 12 135 12 126Z" fill="#334155"/>
+                    <rect x="96" y="126" width="48" height="6" rx="3" fill="#475569"/>
+                    <circle cx="120" cy="71" r="18" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3"/>
+                    <path d="M113 71L118 76L129 65" stroke="#34D399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="grad1" x1="35" y1="18" x2="205" y2="124" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#3B82F6"/>
+                            <stop offset="0.5" stop-color="#8B5CF6"/>
+                            <stop offset="1" stop-color="#EC4899"/>
+                        </linearGradient>
+                        <linearGradient id="screenGrad" x1="45" y1="28" x2="195" y2="114" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#0F172A"/>
+                            <stop offset="1" stop-color="#1E1B4B"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <div class="feature-pills">
+                <div class="pill">🎮 極致電競</div>
+                <div class="pill">🎨 專業創作</div>
+                <div class="pill">🤖 AI 運算旗艦</div>
+                <div class="pill">💰 精準預算配對</div>
+            </div>
+
+            <div class="center-box">
+                <button class="btn-primary" id="startBtn">
+                    <span>開始測驗</span>
+                    <span>➔</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 畫面 2：問答畫面 -->
+        <div class="screen" id="quizScreen">
+            <h2 class="question-title" id="questionTitle">題目載入中...</h2>
+            <p class="question-desc" id="questionDesc"></p>
+            <div class="options-grid" id="optionsGrid"></div>
+
+            <div class="nav-controls">
+                <button class="btn-secondary" id="prevBtn">← 上一題</button>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">點選卡片即可自動前往下一題</span>
+            </div>
+        </div>
+
+        <!-- 畫面 3：分析過場動畫 -->
+        <div class="screen" id="analyzingScreen">
+            <div class="analyzing-box">
+                <div class="radar-spinner"></div>
+                <h2 style="margin-bottom: 10px;">正在為您比對 10 款旗艦神機...</h2>
+                <p style="color: var(--text-muted);" id="analyzingText">計算效能需求與預算甜蜜點</p>
+            </div>
+        </div>
+
+        <!-- 畫面 4：結果展示 -->
+        <div class="screen" id="resultScreen">
+            <div class="result-header">
+                <div class="match-badge" id="winnerMatchRate">契合度 98%</div>
+                <h2>您的命定筆電揭曉！</h2>
+            </div>
+
+            <!-- 冠軍推薦卡片 -->
+            <div class="winner-card" id="winnerCard">
+                <div class="promo-ribbon" id="winnerRibbon">特價推薦</div>
+                <div class="winner-grid">
+                    <div class="winner-visual" id="winnerVisual">
+                        <!-- 動態產生對應色系 SVG -->
+                    </div>
+                    <div>
+                        <div class="winner-brand" id="winnerBrand">BRAND</div>
+                        <div class="winner-title" id="winnerTitle">型號名稱</div>
+                        <div class="winner-price">
+                            <span>網購價：</span><strong id="winnerPrice">$0</strong>
+                        </div>
+                        <div class="spec-tags" id="winnerSpecs"></div>
+                        <div class="match-reason" id="winnerReason"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 其他推薦 -->
+            <div class="runner-ups-title">✨ 您可能也會喜歡這兩款：</div>
+            <div class="runner-ups-grid" id="runnerUpsGrid"></div>
+
+            <div class="result-actions">
+                <button class="btn-primary" id="contactBtn" style="max-width: 240px;">
+                    <span>📞 請與我聯絡</span>
+                </button>
+                <button class="btn-secondary" id="restartBtn" style="padding: 15px 24px; border-radius: 14px;">
+                    🔄 重新測驗
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 聯絡表單 Modal -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-card">
+            <button type="button" class="modal-close" id="closeModalBtn" aria-label="關閉">×</button>
+            <h3 class="modal-title">預約專人諮詢</h3>
+            <p class="modal-subtitle">留下聯絡方式，我們將為您保留推薦機種的專屬優惠與庫存資訊！</p>
+
+            <div class="selected-product-box" id="modalProductInfo">
+                推薦機種載入中...
+            </div>
+
+            <form id="contactForm">
+                <div class="form-group">
+                    <label class="form-label" for="userName">您的姓名 *</label>
+                    <input type="text" id="userName" name="name" class="form-input" placeholder="例如：王小明" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="userPhone">聯絡電話 / Line ID *</label>
+                    <input type="text" id="userPhone" name="phone" class="form-input" placeholder="例如：0912-345-678" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="userEmail">電子信箱</label>
+                    <input type="email" id="userEmail" name="email" class="form-input" placeholder="例如：name@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="userNote">備註需求（選填）</label>
+                    <textarea id="userNote" name="note" class="form-input" placeholder="例如：想詢問分期方案、升級記憶體或交期..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary" id="submitFormBtn" style="max-width: 100%; margin-top: 6px;">
+                    送出聯絡資訊
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toastMsg">已複製推薦型號到剪貼簿！</div>
+
+    <script>
+        /**
+         * 10 款圖片中的真實產品資料庫
+         * 包含：品牌、型號、價格、尺寸、顏色、類型、標籤與特色說明
+         */
+        const products = [
+            {
+                id: "msi-raider-16",
+                brand: "MSI",
+                name: "(客訂品)MSI Raider 16 Max HX B2WI-028TW 黑",
+                price: 144900,
+                size: 16,
+                color: "black",
+                category: ["gaming"],
+                ribbon: "特價",
+                specs: ["16\"", "Ultra 9 290HX Plus", "32G", "RTX 50 系列"],
+                reason: "搭載 Ultra 9 頂級處理器與 RGB 炫彩機身，兼顧極致遊戲幀數與 15 萬內的高性價比！",
+                accent: "#ef4444"
+            },
+            {
+                id: "hp-omen-1007ax",
+                brand: "HP",
+                name: "(客訂品)hp HyperX OMEN MAX 16-ak1007AX 究極黑",
+                price: 109000,
+                size: 16,
+                color: "black",
+                category: ["gaming"],
+                ribbon: "超值首選",
+                specs: ["16\" 2.5K 240Hz", "Ryzen AI 9 HX 475", "32G DDR5", "RTX 5070Ti 12G"],
+                reason: "全場最親民的 10 萬出頭旗艦！Ryzen AI 9 搭配 RTX 5070Ti 與 240Hz 螢幕，電競入門與進階都超值。",
+                accent: "#3b82f6"
+            },
+            {
+                id: "hp-omen-1006ax",
+                brand: "HP",
+                name: "(客訂品)hp HyperX OMEN MAX 16-ak1006AX 究極黑",
+                price: 129000,
+                size: 16,
+                color: "black",
+                category: ["gaming"],
+                ribbon: "特價",
+                specs: ["16\"", "Ryzen AI 9 HX 475", "究極黑", "HyperX 調校"],
+                reason: "穩定均衡的 AMD 高階平台，預算控制在 13 萬內又能享有 OMEN MAX 頂級散熱與視覺體驗。",
+                accent: "#6366f1"
+            },
+            {
+                id: "hp-omen-1040tx",
+                brand: "HP",
+                name: "(客訂品)hp HyperX OMEN MAX 16-ah1040TX 究極黑",
+                price: 189000,
+                size: 16,
+                color: "black",
+                category: ["gaming", "ai"],
+                ribbon: "特價",
+                specs: ["16\"", "Ultra 9 290HX Plus", "旗艦電競", "究極黑"],
+                reason: "Intel 旗艦核心加持的 OMEN 頂規版本，專為追求極限效能、不妥協的玩家量身打造。",
+                accent: "#a855f7"
+            },
+            {
+                id: "lenovo-yoga-pro-9",
+                brand: "Lenovo",
+                name: "lenovo Yoga Pro 9 15N1X11 83SR0039TW 灰",
+                price: 159990,
+                size: 15.3,
+                color: "grey",
+                category: ["creator", "ai", "portable"],
+                ribbon: "熱銷推薦",
+                specs: ["15.3\"", "RTX Spark N1X", "64G 記憶體", "質感灰"],
+                reason: "擁有少見的 15.3 吋黃金尺寸與 64G 大記憶體，外型低調俐落，非常適合行動創作者與商務領袖！",
+                accent: "#14b8a6"
+            },
+            {
+                id: "msi-prestige-flip",
+                brand: "MSI",
+                name: "(福利品)MSI Prestige N16 Flip AI+ C1XMT-209TWY 鉑金灰",
+                price: 269900,
+                size: 16,
+                color: "grey",
+                category: ["flip", "creator", "ai"],
+                ribbon: "特價福利品",
+                specs: ["16\" 翻轉觸控", "RTX Spark", "AI+ 旗艦", "鉑金灰"],
+                reason: "全場唯一可翻轉觸控的二合一旗艦 AI 筆電，簡報、手寫繪圖與高階運算一機全包！",
+                accent: "#f59e0b"
+            },
+            {
+                id: "asus-proart-p14-black",
+                brand: "ASUS",
+                name: "(客訂品)ASUS ProArt P14 H7407BA-1288KN1X20 曜夜黑",
+                price: 249999,
+                size: 14,
+                color: "black",
+                category: ["creator", "portable", "ai"],
+                ribbon: "特價 OLED",
+                specs: ["14\" Lumina OLED", "RTX Spark", "曜夜黑", "輕巧創作"],
+                reason: "14 吋輕巧便攜搭配頂級 OLED 顯色與 RTX Spark 算力，沉穩曜夜黑最適合經常外出的專業創作者。",
+                accent: "#8b5cf6"
+            },
+            {
+                id: "asus-proart-p14-silver",
+                brand: "ASUS",
+                name: "(客訂品)ASUS ProArt P14 H7407BA-1688WN1X20 皓月銀",
+                price: 249999,
+                size: 14,
+                color: "silver",
+                category: ["creator", "portable", "ai"],
+                ribbon: "特價 OLED",
+                specs: ["14\" Lumina OLED", "RTX Spark", "皓月銀", "輕巧創作"],
+                reason: "罕見的絕美皓月銀配色，14 吋輕盈機身兼顧精準色彩與強大 AI 創作效能，美感與實力並存！",
+                accent: "#38bdf8"
+            },
+            {
+                id: "asus-proart-p16-black",
+                brand: "ASUS",
+                name: "(客訂品)ASUS ProArt P16 H7607BA-8888KN1X20 曜夜黑",
+                price: 269999,
+                size: 16,
+                color: "black",
+                category: ["creator", "ai"],
+                ribbon: "特價 OLED",
+                specs: ["16\" Lumina OLED", "RTX Spark", "曜夜黑", "終極創作"],
+                reason: "16 吋大螢幕 OLED 與 RTX Spark 頂級配置，是影音剪輯、3D 渲染與 AI 模型開發的夢幻工作站。",
+                accent: "#6366f1"
+            },
+            {
+                id: "asus-proart-p16-silver",
+                brand: "ASUS",
+                name: "(客訂品)ASUS ProArt P16 H7607BA-6666WN1X20 皓月銀",
+                price: 269999,
+                size: 16,
+                color: "silver",
+                category: ["creator", "ai"],
+                ribbon: "特價 OLED",
+                specs: ["16\" Lumina OLED", "RTX Spark", "皓月銀", "終極創作"],
+                reason: "追求 16 吋極致大螢幕與亮眼皓月銀美學的頂規選擇，讓你的每一份作品都展現完美細節。",
+                accent: "#0ea5e9"
+            }
+        ];
+
+        /**
+         * 互動問答題目與計分權重
+         */
+        const questions = [
+            {
+                id: "usage",
+                title: "Q1. 你買這台筆電，最主要想完成什麼任務？",
+                desc: "這將決定我們為你挑選的核心效能類型",
+                options: [
+                    {
+                        icon: "🎮",
+                        label: "極致電競與 3A 大作",
+                        sub: "高更新率、超強散熱與 RGB 信仰燈效",
+                        value: "gaming"
+                    },
+                    {
+                        icon: "🎨",
+                        label: "專業創作 / 剪輯 / 3D",
+                        sub: "精準 OLED 顯色與 RTX Spark 強大算力",
+                        value: "creator"
+                    },
+                    {
+                        icon: "🔄",
+                        label: "商務簡報 + 翻轉觸控",
+                        sub: "需要靈活螢幕翻轉與頂級 AI+ 體驗",
+                        value: "flip"
+                    },
+                    {
+                        icon: "🤖",
+                        label: "AI 運算與全能旗艦",
+                        sub: "不設限，想要超大記憶體與頂尖硬體",
+                        value: "ai"
+                    }
+                ]
+            },
+            {
+                id: "budget",
+                title: "Q2. 你的心理預算區間大約落在哪裡？",
+                desc: "放心，每一個價位都有對應的強悍選擇",
+                options: [
+                    {
+                        icon: "💎",
+                        label: "10萬 ～ 13萬",
+                        sub: "精打細算，追求最高 CP 值旗艦",
+                        value: "low"
+                    },
+                    {
+                        icon: "🚀",
+                        label: "13萬 ～ 19萬",
+                        sub: "進階玩家的黃金甜蜜區間",
+                        value: "mid"
+                    },
+                    {
+                        icon: "👑",
+                        label: "20萬以上（無上限）",
+                        sub: "預算不是問題，我只要最頂級的規格",
+                        value: "high"
+                    }
+                ]
+            },
+            {
+                id: "size",
+                title: "Q3. 你偏好的螢幕尺寸與攜帶性是？",
+                desc: "決定視覺爽度與背包的重量負擔",
+                options: [
+                    {
+                        icon: "🎒",
+                        label: "14 吋輕巧便攜",
+                        sub: "經常帶出門、進咖啡廳或拜訪客戶",
+                        value: "14"
+                    },
+                    {
+                        icon: "⚖️",
+                        label: "15.3 吋黃金平衡",
+                        sub: "兼具不錯的大視野與俐落機身比例",
+                        value: "15"
+                    },
+                    {
+                        icon: "🖥️",
+                        label: "16 吋沉浸大視野",
+                        sub: "遊戲、剪輯、多視窗作業就是越看越爽",
+                        value: "16"
+                    }
+                ]
+            },
+            {
+                id: "color",
+                title: "Q4. 你對筆電機身的顏色有特別偏好嗎？",
+                desc: "顏值也是每天開機好心情的關鍵！",
+                options: [
+                    {
+                        icon: "🖤",
+                        label: "低調帥氣（黑 / 究極黑）",
+                        sub: "經典電競黑與專業曜夜黑",
+                        value: "black"
+                    },
+                    {
+                        icon: "🤍",
+                        label: "優雅質感（皓月銀）",
+                        sub: "清新明亮、極具設計感的銀色機身",
+                        value: "silver"
+                    },
+                    {
+                        icon: "🩶",
+                        label: "沉穩商務（鉑金灰 / 灰）",
+                        sub: "內斂大器，適合各種正式場合",
+                        value: "grey"
+                    },
+                    {
+                        icon: "✨",
+                        label: "都可以，效能優先！",
+                        sub: "只要規格符合，什麼顏色我都愛",
+                        value: "any"
+                    }
+                ]
+            },
+            {
+                id: "brand",
+                title: "Q5. 最後一題！你有偏好的品牌嗎？",
+                desc: "選擇你心目中的信賴品牌，或交給我們幫你決定",
+                options: [
+                    {
+                        icon: "🐉",
+                        label: "MSI 微星",
+                        sub: "電競龍魂與 Prestige 旗艦工藝",
+                        value: "MSI"
+                    },
+                    {
+                        icon: "⚡",
+                        label: "HP HyperX",
+                        sub: "OMEN MAX 強悍散熱與超高 CP 值",
+                        value: "HP"
+                    },
+                    {
+                        icon: "🎯",
+                        label: "ASUS 華碩",
+                        sub: "ProArt 創作者系列與 Lumina OLED",
+                        value: "ASUS"
+                    },
+                    {
+                        icon: "🌟",
+                        label: "Lenovo / 不限品牌",
+                        sub: "只要最適合我，任何品牌都OK",
+                        value: "any"
+                    }
+                ]
+            }
+        ];
+
+        // 狀態管理
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let currentTopProduct = null;
+        let currentRunnerUps = [];
+
+        // DOM 元素
+        const startScreen = document.getElementById("startScreen");
+        const quizScreen = document.getElementById("quizScreen");
+        const analyzingScreen = document.getElementById("analyzingScreen");
+        const resultScreen = document.getElementById("resultScreen");
+        const progressWrapper = document.getElementById("progressWrapper");
+        const progressText = document.getElementById("progressText");
+        const progressPercent = document.getElementById("progressPercent");
+        const progressBarFill = document.getElementById("progressBarFill");
+
+        const startBtn = document.getElementById("startBtn");
+        const prevBtn = document.getElementById("prevBtn");
+        const restartBtn = document.getElementById("restartBtn");
+        const contactBtn = document.getElementById("contactBtn");
+        const contactModal = document.getElementById("contactModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const contactForm = document.getElementById("contactForm");
+        const submitFormBtn = document.getElementById("submitFormBtn");
+        const toastMsg = document.getElementById("toastMsg");
+
+        // 已更新為您正式部署的 Google Apps Script 網頁應用程式網址
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwZ91-q1VbRhSXWnIPkhb0wOAyApbWkUl7WPwwfsXsuQqcyATL8hCbmGxo27v75Q_na/exec";
+
+        // 切換畫面函數
+        function showScreen(screenEl) {
+            [startScreen, quizScreen, analyzingScreen, resultScreen].forEach(s => {
+                s.classList.remove("active");
+            });
+            screenEl.classList.add("active");
+        }
+
+        // 顯示 Toast 提示
+        function showToast(message) {
+            toastMsg.textContent = message;
+            toastMsg.classList.add("show");
+            setTimeout(() => {
+                toastMsg.classList.remove("show");
+            }, 2500);
+        }
+
+        // 開始遊戲
+        startBtn.addEventListener("click", () => {
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            progressWrapper.style.display = "block";
+            renderQuestion();
+            showScreen(quizScreen);
+        });
+
+        // 上一題按鈕
+        prevBtn.addEventListener("click", () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            } else {
+                progressWrapper.style.display = "none";
+                showScreen(startScreen);
+            }
+        });
+
+        // 重新測驗
+        restartBtn.addEventListener("click", () => {
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            progressWrapper.style.display = "block";
+            renderQuestion();
+            showScreen(quizScreen);
+        });
+
+        // 渲染當前題目
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            const percent = Math.round(((currentQuestionIndex + 1) / questions.length) * 100);
+            
+            progressText.textContent = `第 ${currentQuestionIndex + 1} 題 / 共 ${questions.length} 題`;
+            progressPercent.textContent = `${percent}%`;
+            progressBarFill.style.width = `${percent}%`;
+
+            document.getElementById("questionTitle").textContent = q.title;
+            document.getElementById("questionDesc").textContent = q.desc;
+
+            const grid = document.getElementById("optionsGrid");
+            grid.innerHTML = "";
+
+            q.options.forEach(opt => {
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "option-card";
+                card.innerHTML = `
+                    <div class="option-icon">${opt.icon}</div>
+                    <div class="option-label">${opt.label}</div>
+                    <div class="option-sub">${opt.sub}</div>
+                `;
+                card.addEventListener("click", () => {
+                    userAnswers[q.id] = opt.value;
+                    if (currentQuestionIndex < questions.length - 1) {
+                        currentQuestionIndex++;
+                        renderQuestion();
+                    } else {
+                        startAnalysis();
+                    }
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        // 過場分析動畫
+        function startAnalysis() {
+            progressBarFill.style.width = "100%";
+            progressPercent.textContent = "100%";
+            showScreen(analyzingScreen);
+
+            const messages = [
+                "比對 CPU 與 RTX 顯示卡規格中...",
+                "篩選符合預算與螢幕尺寸的機種...",
+                "即將揭曉你的命定神機！"
+            ];
+            let step = 0;
+            const textEl = document.getElementById("analyzingText");
+            const timer = setInterval(() => {
+                step++;
+                if (step < messages.length) {
+                    textEl.textContent = messages[step];
+                } else {
+                    clearInterval(timer);
+                    calculateAndShowResults();
+                }
+            }, 550);
+        }
+
+        // 產生筆電視覺 SVG（依照顏色與強調色動態渲染）
+        function createLaptopSVG(product) {
+            const bodyColor = product.color === "silver" ? "#e2e8f0" : (product.color === "grey" ? "#64748b" : "#1e293b");
+            const baseColor = product.color === "silver" ? "#cbd5e1" : (product.color === "grey" ? "#475569" : "#0f172a");
+            return `
+                <svg width="160" height="110" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="26" y="14" width="128" height="80" rx="7" fill="${baseColor}" stroke="${product.accent}" stroke-width="3"/>
+                    <rect x="33" y="21" width="114" height="66" rx="3" fill="#090d16"/>
+                    <circle cx="90" cy="54" r="18" fill="${product.accent}" fill-opacity="0.25"/>
+                    <text x="90" y="59" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold" font-family="sans-serif">${product.brand}</text>
+                    <path d="M10 96H170C170 103 164 108 156 108H24C16 108 10 103 10 96Z" fill="${bodyColor}"/>
+                    <rect x="72" y="96" width="36" height="4" rx="2" fill="${baseColor}"/>
+                </svg>
+                <div style="margin-top: 8px; font-size: 0.78rem; color: #94a3b8; font-weight: 600;">${product.size}" 螢幕 ｜ ${product.color === 'silver' ? '皓月銀' : product.color === 'grey' ? '質感灰' : '經典黑'}</div>
+            `;
+        }
+
+        // 核心計分演算法
+        function calculateAndShowResults() {
+            progressWrapper.style.display = "none";
+
+            const scored = products.map(p => {
+                let score = 0;
+
+                // 1. 用途 (最高 40 分)
+                if (p.category.includes(userAnswers.usage)) {
+                    score += 40;
+                } else if (userAnswers.usage === "ai" && p.price >= 150000) {
+                    score += 20;
+                }
+
+                // 2. 預算 (最高 30 分)
+                if (userAnswers.budget === "low" && p.price <= 130000) score += 30;
+                else if (userAnswers.budget === "mid" && p.price > 130000 && p.price <= 195000) score += 30;
+                else if (userAnswers.budget === "high" && p.price > 200000) score += 30;
+                else if (userAnswers.budget === "low" && p.price <= 150000) score += 12;
+
+                // 3. 尺寸 (最高 15 分)
+                const sizeTarget = parseFloat(userAnswers.size);
+                if (Math.abs(p.size - sizeTarget) < 0.6) score += 15;
+                else if (sizeTarget === 15 && p.size === 16) score += 8;
+
+                // 4. 顏色 (最高 10 分)
+                if (userAnswers.color === "any" || p.color === userAnswers.color) {
+                    score += 10;
+                }
+
+                // 5. 品牌 (最高 10 分)
+                if (userAnswers.brand === "any" || p.brand === userAnswers.brand) {
+                    score += 10;
+                }
+
+                // 換算契合度百分比（最高 99%，保留真實感）
+                const matchPercent = Math.min(99, Math.max(68, Math.round((score / 105) * 100)));
+                return { ...p, score, matchPercent };
+            });
+
+            // 依分數高低排序
+            scored.sort((a, b) => b.score - a.score || a.price - b.price);
+
+            currentTopProduct = scored[0];
+            currentRunnerUps = scored.slice(1, 3);
+
+            // 渲染冠軍產品
+            document.getElementById("winnerMatchRate").textContent = `契合度 ${currentTopProduct.matchPercent}%`;
+            document.getElementById("winnerRibbon").textContent = currentTopProduct.ribbon;
+            document.getElementById("winnerVisual").innerHTML = createLaptopSVG(currentTopProduct);
+            document.getElementById("winnerBrand").textContent = currentTopProduct.brand;
+            document.getElementById("winnerTitle").textContent = currentTopProduct.name;
+            document.getElementById("winnerPrice").textContent = `$${currentTopProduct.price.toLocaleString()}`;
+            document.getElementById("winnerReason").textContent = `💡 推薦理由：${currentTopProduct.reason}`;
+
+            const specsEl = document.getElementById("winnerSpecs");
+            specsEl.innerHTML = currentTopProduct.specs.map(s => `<span class="spec-tag">${s}</span>`).join("");
+
+            // 渲染備選產品
+            const runnerGrid = document.getElementById("runnerUpsGrid");
+            runnerGrid.innerHTML = currentRunnerUps.map(r => `
+                <div class="runner-card">
+                    <div class="runner-match">契合度 ${r.matchPercent}%</div>
+                    <div class="runner-name">${r.name}</div>
+                    <div class="runner-price">$${r.price.toLocaleString()}</div>
+                </div>
+            `).join("");
+
+            showScreen(resultScreen);
+        }
+
+        // 開啟「請與我聯絡」表單彈窗
+        contactBtn.addEventListener("click", () => {
+            if (!currentTopProduct) return;
+            document.getElementById("modalProductInfo").innerHTML =
+                `<strong>首選推薦 (${currentTopProduct.matchPercent}% 契合)：</strong><br>${currentTopProduct.name}（$${currentTopProduct.price.toLocaleString()}）`;
+            contactModal.classList.add("active");
+        });
+
+        // 關閉彈窗
+        closeModalBtn.addEventListener("click", () => {
+            contactModal.classList.remove("active");
+        });
+
+        contactModal.addEventListener("click", (e) => {
+            if (e.target === contactModal) {
+                contactModal.classList.remove("active");
+            }
+        });
+
+        // 送出表單至 Google 試算表（使用 mode: 'no-cors' 與 URLSearchParams 避開 CORS 預檢錯誤）
+        contactForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentTopProduct) return;
+
+            submitFormBtn.disabled = true;
+            submitFormBtn.textContent = "資料傳送中...";
+
+            // 欄位名稱與 GAS Code.gs 中的 e.parameter 嚴格對應
+            const formData = new URLSearchParams({
+                name: document.getElementById("userName").value.trim(),
+                phone: document.getElementById("userPhone").value.trim(),
+                email: document.getElementById("userEmail").value.trim(),
+                note: document.getElementById("userNote").value.trim(),
+                productName: currentTopProduct.name,
+                productPrice: currentTopProduct.price.toString(),
+                matchRate: `${currentTopProduct.matchPercent}%`,
+                runnerUps: currentRunnerUps.map(r => r.name).join(" / "),
+                usage: userAnswers.usage || "",
+                budget: userAnswers.budget || "",
+                size: userAnswers.size || "",
+                color: userAnswers.color || "",
+                brand: userAnswers.brand || ""
+            });
+
+            try {
+                if (GAS_WEB_APP_URL.includes("YOUR_SCRIPT_ID")) {
+                    // 尚未設定真實網址時，給予友善提示
+                    showToast("請先在程式碼中填入您的 GAS 部署網址！");
+                } else {
+                    await fetch(GAS_WEB_APP_URL, {
+                        method: "POST",
+                        mode: "no-cors", // 避開瀏覽器對 GAS 302 轉址的 CORS 錯誤
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+                        },
+                        body: formData.toString()
+                    });
+                    showToast("送出成功！專人將盡快與您聯絡。");
+                    contactForm.reset();
+                    contactModal.classList.remove("active");
+                }
+            } catch (err) {
+                console.error("寫入試算表失敗：", err);
+                showToast("傳送失敗，請稍後再試。");
+            } finally {
+                submitFormBtn.disabled = false;
+                submitFormBtn.textContent = "送出聯絡資訊";
+            }
+        });
+    </script>
+</body>
+</html>
