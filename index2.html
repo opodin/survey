@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>麵包同話 Chatty Bakery｜命定麵包選擇器</title>
+    <style>
+        :root {
+            --bg-cream: #FFF8EE;
+            --card-bg: #FFFFFF;
+            --primary: #E08A1E;
+            --primary-hover: #C47412;
+            --accent: #7A4B2A;
+            --text-main: #3E2723;
+            --text-muted: #795548;
+            --border-soft: #F0DEC6;
+            --badge-pop: #E53935;
+            --badge-yeast: #6D4C41;
+            --badge-vegan: #2E7D32;
+            --badge-veg: #F57C00;
+            --badge-note: #546E7A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #FFF5E4 0%, #FFE8C8 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px 14px 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 12px 32px rgba(122, 75, 42, 0.14);
+            border: 2px solid var(--border-soft);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #E8962C, #D47818);
+            color: #fff;
+            padding: 26px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.65rem;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        main {
+            padding: 24px 20px 28px;
+        }
+
+        .step-section {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .step-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #F4E6D3;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 33%;
+            background: var(--primary);
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: #FFFBF4;
+            border: 2px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 18px 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #FFF3DF;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(224, 138, 30, 0.16);
+        }
+
+        .option-emoji {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .option-label {
+            font-size: 1rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .option-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .intro-box {
+            text-align: center;
+            padding: 12px 6px;
+        }
+
+        .intro-box p {
+            font-size: 1rem;
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 13px 24px;
+            border-radius: 99px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #E8962C, #D47818);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(212, 120, 24, 0.28);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #D9851C, #BA6710);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #F5E6D3;
+            color: var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background: #EAD4B8;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        /* --- 推薦結果卡片 --- */
+        .product-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .product-card {
+            background: #FFFBF4;
+            border: 1.5px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 10px rgba(122, 75, 42, 0.06);
+        }
+
+        .product-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .product-cat {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: #F5E6D3;
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+
+        .product-price {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #C62828;
+        }
+
+        .product-name {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #fff;
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        .badge-pop { background: var(--badge-pop); }
+        .badge-yeast { background: var(--badge-yeast); }
+        .badge-vegan { background: var(--badge-vegan); }
+        .badge-veg { background: var(--badge-veg); }
+        .badge-note { background: var(--badge-note); }
+
+        /* --- 總金額試算列 --- */
+        .total-bar {
+            background: linear-gradient(135deg, #FFF3DC, #FFE5B4);
+            border: 2px solid var(--primary);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 10px rgba(224, 138, 30, 0.1);
+        }
+
+        .total-label {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .total-amount {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #C62828;
+        }
+
+        /* --- 回烤攻略與門市資訊 --- */
+        .info-box {
+            background: #FAF3E8;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .info-box h3 {
+            font-size: 0.96rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .reheat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+        }
+
+        .reheat-item {
+            background: #fff;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-soft);
+        }
+
+        /* --- Modal 彈窗 --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(62, 39, 35, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 20px;
+            padding: 24px 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            color: var(--accent);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border-soft);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .form-status {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+            display: none;
+        }
+
+        .form-status.success {
+            display: block;
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .form-status.error {
+            display: block;
+            background: #FFEBEE;
+            color: #C62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🥖 麵包同話・命定麵包選擇器</h1>
+            <p>3 個簡單問題，找出你今天最想咬一口的剛出爐美味！</p>
+        </header>
+
+        <main>
+            <!-- 步驟 0：歡迎頁 -->
+            <section class="step-section active" id="step0">
+                <div class="intro-box">
+                    <div style="font-size: 3.4rem; margin-bottom: 10px;">🥐✨</div>
+                    <h2 style="color: var(--accent); margin-bottom: 10px;">選擇障礙發作了嗎？</h2>
+                    <p>我們嚴選日本山茶花麵粉、昭和法國粉、愛樂薇奶油與魯邦天然酵母，為你準備了法式、歐式、丹麥、英式、日式、吐司、台式與伴手禮。回答幾個小問題，立刻獲得專屬推薦清單！</p>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="startQuiz()">開始測驗</button>
+                        <button class="btn btn-secondary" onclick="randomPick()">🎲 直接隨機幫我選</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 步驟 1：口味偏好 -->
+            <section class="step-section" id="step1">
+                <div class="progress-bar"><div class="progress-fill" style="width: 33%;"></div></div>
+                <div class="question-title">1. 你今天比較想吃什麼口味？</div>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="selectAnswer('taste', 'sweet', 2)">
+                        <span class="option-emoji">🍯</span>
+                        <span class="option-label">香甜療癒</span>
+                        <span class="option-sub">可可、紅豆、奶酥、果乾</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('taste', 'savory', 2)">
+                        <span class="option-emoji">🧀</span>
+                        <span class="option-label">鹹香夠味</span>
+                        <span class="option-sub">乳酪、青蔥、明太子、培根</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('taste', 'plain', 2)">
+                        <span class="option-emoji">🌾</span>
+                        <span class="option-label">原味麥香</span>
+                        <span class="option-sub">吐司、法國棍、鹽之花</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('taste', 'all', 2)">
+                        <span class="option-emoji">😋</span>
+                        <span class="option-label">我全都要</span>
+                        <span class="option-sub">鹹甜不拘，好吃就好</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 步驟 2：素食需求 -->
+            <section class="step-section" id="step2">
+                <div class="progress-bar"><div class="progress-fill" style="width: 66%;"></div></div>
+                <div class="question-title">2. 有飲食或素食上的需求嗎？</div>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="selectAnswer('diet', 'any', 3)">
+                        <span class="option-emoji">🥓</span>
+                        <span class="option-label">葷食不忌</span>
+                        <span class="option-sub">肉類、魚卵、奶蛋皆可</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('diet', 'veg', 3)">
+                        <span class="option-emoji">🥚</span>
+                        <span class="option-label">奶蛋素</span>
+                        <span class="option-sub">不含肉類與海鮮</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('diet', 'vegan', 3)">
+                        <span class="option-emoji">🌱</span>
+                        <span class="option-label">全素</span>
+                        <span class="option-sub">不含奶、蛋、肉類</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 步驟 3：口感偏好 -->
+            <section class="step-section" id="step3">
+                <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+                <div class="question-title">3. 你最喜歡哪一種口感？</div>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="selectAnswer('style', 'soft', 'result')">
+                        <span class="option-emoji">🍞</span>
+                        <span class="option-label">鬆軟綿密</span>
+                        <span class="option-sub">日式、吐司、台式麵包</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('style', 'crispy', 'result')">
+                        <span class="option-emoji">🥖</span>
+                        <span class="option-label">外酥內Q</span>
+                        <span class="option-sub">法式、歐式、英式麵包</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('style', 'flaky', 'result')">
+                        <span class="option-emoji">🥐</span>
+                        <span class="option-label">層次酥脆</span>
+                        <span class="option-sub">丹麥、號角可頌</span>
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer('style', 'gift', 'result')">
+                        <span class="option-emoji">🎁</span>
+                        <span class="option-label">甜點伴手禮</span>
+                        <span class="option-sub">布蕾、可麗露、嫩塔</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 結果頁 -->
+            <section class="step-section" id="stepResult">
+                <div class="question-title">✨ 為你推薦的命定麵包清單</div>
+                <div class="product-list" id="productList">
+                    <!-- JS 動態生成卡片 -->
+                </div>
+
+                <!-- 總金額試算 -->
+                <div class="total-bar">
+                    <span class="total-label">💰 推薦組合參考總金額</span>
+                    <span class="total-amount" id="totalAmount">$0</span>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="openContactModal()">📩 有興趣請與我聯絡</button>
+                    <button class="btn btn-secondary" onclick="restartQuiz()">🔄 重新測驗</button>
+                </div>
+
+                <!-- 麵包回烤攻略 -->
+                <div class="info-box">
+                    <h3>🔥 麵包回烤，風味更佳（冷凍保存14天／常溫2天）</h3>
+                    <div class="reheat-grid">
+                        <div class="reheat-item"><strong>A. 氣炸鍋烘烤</strong><br>退冰後，180°C 預熱 5 分鐘，放入加熱 4–5 分鐘。</div>
+                        <div class="reheat-item"><strong>B. 烤箱烘烤</strong><br>退冰後，180°C 預熱 5 分鐘，外皮噴水，加熱 2–3 分鐘。</div>
+                        <div class="reheat-item"><strong>C. 電鍋烘烤</strong><br>退冰後，外鍋放烘焙紙，置於電鍋內按開關約 5–8 分鐘。</div>
+                    </div>
+                </div>
+
+                <!-- 門市資訊 -->
+                <div class="info-box" style="text-align: center;">
+                    <h3>📍 麵包同話 CHATTY BAKERY 門市資訊</h3>
+                    <p>專線：04-24758335 ｜ 地址：台中市西區向上南路一段168號</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 聯絡表單 Modal -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📩 有興趣請與我聯絡</h2>
+                <button type="button" class="close-btn" onclick="closeContactModal()">&times;</button>
+            </div>
+            <form id="contactForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="customerName">姓名 / 稱呼 *</label>
+                    <input type="text" id="customerName" required placeholder="請輸入您的稱呼">
+                </div>
+                <div class="form-group">
+                    <label for="customerPhone">聯絡電話 / Line ID *</label>
+                    <input type="text" id="customerPhone" required placeholder="例如：0912-345678 或 Line ID">
+                </div>
+                <div class="form-group">
+                    <label for="customerEmail">電子郵件（選填）</label>
+                    <input type="email" id="customerEmail" placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="interestedItems">感興趣品項（已自動帶入）</label>
+                    <textarea id="interestedItems" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="customerNote">備註 / 預計取貨時間（選填）</label>
+                    <textarea id="customerNote" rows="2" placeholder="有其他需求歡迎留言告訴我們"></textarea>
+                </div>
+                <button type="button" class="btn btn-primary" style="width: 100%;" id="submitBtn" onclick="submitContactForm()">送出聯絡資料</button>
+                <div class="form-status" id="formStatus"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Google Apps Script 部署網址
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbydoN4KqmGxrE9JfJveFKqb6W4X0D4wo6ton5yJWNRqGfObmq7MGOFdS9LptDP0W_S_/exec';
+
+        // 完整產品資料庫（含成分說明與參考單價）
+        const products = [
+            // === 法式類 ===
+            { name: "明魚子・棍", price: "$65", unitPrice: 65, cat: "法式類", style: "crispy", taste: "savory", diet: "any", popular: true, yeast: true, note: "人氣推薦", desc: "法國粉、魯邦種、明太子魚卵醬" },
+            { name: "義式熱那亞・青羅勒乳酪", price: "$65", unitPrice: 65, cat: "法式類", style: "crispy", taste: "savory", diet: "any", popular: true, yeast: true, note: "", desc: "法國粉、魯邦種、青醬羅勒、乳酪丁" },
+            { name: "老麵・棍", price: "$70", unitPrice: 70, cat: "法式類", style: "crispy", taste: "plain", diet: "vegan", popular: false, yeast: true, note: "", desc: "昭和CDC法國粉、老麵種、海鹽、水" },
+            { name: "香榭奶蒜・棍", price: "$45", unitPrice: 45, cat: "法式類", style: "crispy", taste: "savory", diet: "any", popular: false, yeast: true, note: "", desc: "法國粉、魯邦種、特調香蒜奶油醬" },
+            { name: "法式椒乳酪", price: "$48", unitPrice: 48, cat: "法式類", style: "crispy", taste: "savory", diet: "veg", popular: false, yeast: true, note: "", desc: "法國粉、魯邦種、黑胡椒、乳酪丁" },
+
+            // === 歐式類 ===
+            { name: "法頌可可珍珠", price: "$45", unitPrice: 45, cat: "歐式類", style: "crispy", taste: "sweet", diet: "veg", popular: true, yeast: false, note: "", desc: "法國粉、可可粉、水滴巧克力豆" },
+            { name: "黑裸麥老麵種・堅果圓", price: "$50", unitPrice: 50, cat: "歐式類", style: "crispy", taste: "plain", diet: "veg", popular: false, yeast: true, note: "含堅果類", desc: "黑裸麥粉、魯邦種、綜合堅果" },
+            { name: "法國皇室瑰麗", price: "$65", unitPrice: 65, cat: "歐式類", style: "crispy", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "法國粉、可可/紅麴風味、天然果乾" },
+            { name: "曠野蔓莓乾酪・麻籽裸麥", price: "$85", unitPrice: 85, cat: "歐式類", style: "crispy", taste: "sweet", diet: "veg", popular: false, yeast: true, note: "", desc: "裸麥粉、魯邦種、蔓越莓乾、乳酪、亞麻籽" },
+            { name: "洽芭塔・燻酪炙洋芋", price: "$42", unitPrice: 42, cat: "歐式類", style: "crispy", taste: "savory", diet: "veg", popular: false, yeast: true, note: "", desc: "法國粉、魯邦種、煙燻乳酪、馬鈴薯丁" },
+            { name: "洽芭塔・松露乳酪佐杏菇", price: "$55", unitPrice: 55, cat: "歐式類", style: "crispy", taste: "savory", diet: "veg", popular: false, yeast: true, note: "", desc: "法國粉、魯邦種、松露醬、乳酪、杏鮑菇" },
+            { name: "薩爾茨聖典", price: "$70", unitPrice: 70, cat: "歐式類", style: "crispy", taste: "savory", diet: "any", popular: false, yeast: true, note: "台灣豬肉", desc: "法國粉、魯邦種、台灣豬肉培根、乳酪" },
+            { name: "洽芭塔・採摘盛果", price: "$110 / $60半", unitPrice: 110, cat: "歐式類", style: "crispy", taste: "sweet", diet: "vegan", popular: false, yeast: true, note: "", desc: "法國粉、魯邦種、綜合天然果乾（單個計價$110）" },
+
+            // === 丹麥類 ===
+            { name: "話之號角", price: "$40", unitPrice: 40, cat: "丹麥類", style: "flaky", taste: "plain", diet: "veg", popular: false, yeast: false, note: "", desc: "日本麵粉、法國愛樂薇發酵奶油" },
+            { name: "薄糖迷你號角 (4入)", price: "$60", unitPrice: 60, cat: "丹麥類", style: "flaky", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "日本麵粉、愛樂薇奶油、薄糖霜" },
+            { name: "山杏號角", price: "$55", unitPrice: 55, cat: "丹麥類", style: "flaky", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "丹麥麵糰、愛樂薇奶油、杏仁片、杏仁奶油" },
+            { name: "黑克號角", price: "$55", unitPrice: 55, cat: "丹麥類", style: "flaky", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "可可丹麥麵糰、巧克力、堅果碎" },
+            { name: "丹麥與菠蘿", price: "$45", unitPrice: 45, cat: "丹麥類", style: "flaky", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "丹麥麵糰、香酥菠蘿皮、奶油" },
+            { name: "丹麥・渦絲可可", price: "$45", unitPrice: 45, cat: "丹麥類", style: "flaky", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "丹麥麵糰、可可粉、巧克力醬" },
+
+            // === 英式類 ===
+            { name: "奧地利維也納・和煦奶油", price: "$48", unitPrice: 48, cat: "英式類", style: "crispy", taste: "sweet", diet: "veg", popular: false, yeast: true, note: "", desc: "魯邦種、法國愛樂薇奶油糖霜夾餡" },
+            { name: "小青蔥與鹽豬肉", price: "$60", unitPrice: 60, cat: "英式類", style: "crispy", taste: "savory", diet: "any", popular: false, yeast: true, note: "台灣豬肉", desc: "魯邦種、新鮮青蔥、台灣鹹豬肉" },
+            { name: "初見蔓漫乳酪", price: "$65", unitPrice: 65, cat: "英式類", style: "crispy", taste: "sweet", diet: "veg", popular: false, yeast: true, note: "", desc: "魯邦種、蔓越莓果乾、奶油乳酪" },
+            { name: "晨曦焙燒乳酪", price: "$40", unitPrice: 40, cat: "英式類", style: "crispy", taste: "savory", diet: "veg", popular: false, yeast: true, note: "", desc: "魯邦種、切達乳酪丁、焙燒起司" },
+
+            // === 日式類 ===
+            { name: "法國・鹽之花號角", price: "$38", unitPrice: 38, cat: "日式類", style: "soft", taste: "plain", diet: "veg", popular: true, yeast: true, note: "AKO天然酵母", desc: "AKO天然酵母、法國鹽之花、發酵奶油" },
+            { name: "左岸幽浮", price: "$45", unitPrice: 45, cat: "日式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "日式軟麵糰、可可外皮、滑順奶餡" },
+            { name: "焦烤糖層層疊", price: "$48", unitPrice: 48, cat: "日式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "日式麵糰、愛樂薇奶油、焦糖脆皮" },
+            { name: "昭和・漬鱈魚卵奶油莢", price: "$55", unitPrice: 55, cat: "日式類", style: "soft", taste: "savory", diet: "any", popular: true, yeast: true, note: "AKO天然酵母", desc: "AKO天然酵母、漬鱈魚卵、奶油" },
+            { name: "鹽花乳酪漬洋蔥佛卡夏", price: "$55", unitPrice: 55, cat: "日式類", style: "soft", taste: "savory", diet: "any", popular: false, yeast: false, note: "", desc: "佛卡夏麵糰、鹽之花、乳酪、漬洋蔥" },
+            { name: "核桃馬里奧", price: "$65", unitPrice: 65, cat: "日式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "日式麵糰、碎核桃、焦糖醬" },
+            { name: "澎甜圈・族長", price: "$40", unitPrice: 40, cat: "日式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "日式蓬鬆甜甜圈麵糰、細砂糖粉" },
+            { name: "澎甜圈・可可衛兵", price: "$42", unitPrice: 42, cat: "日式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "可可甜甜圈麵糰、巧克力塗層" },
+
+            // === 吐司類 ===
+            { name: "經典同話吐司", price: "$70", unitPrice: 70, cat: "吐司類", style: "soft", taste: "plain", diet: "veg", popular: true, yeast: false, note: "日本山茶花粉", desc: "日本山茶花麵粉、鮮奶、發酵奶油" },
+            { name: "井然吐司：奶酥與葡萄果粒", price: "$90", unitPrice: 90, cat: "吐司類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "日本麵粉、特調奶酥餡、葡萄乾" },
+            { name: "ゆだね昭和・77°C裸麥湯種吐司", price: "$85", unitPrice: 85, cat: "吐司類", style: "soft", taste: "plain", diet: "veg", popular: false, yeast: false, note: "", desc: "昭和麵粉、裸麥粉、77°C湯種" },
+            { name: "極選北海道・ほっかいどう", price: "$80", unitPrice: 80, cat: "吐司類", style: "soft", taste: "plain", diet: "veg", popular: false, yeast: false, note: "", desc: "日本麵粉、北海道鮮乳/奶油" },
+            { name: "ゆだね昭和・77°C完熟湯種吐司", price: "$80", unitPrice: 80, cat: "吐司類", style: "soft", taste: "plain", diet: "veg", popular: false, yeast: false, note: "", desc: "昭和先鋒特高筋粉、77°C完熟湯種" },
+            { name: "老麵種英式吐司", price: "$75", unitPrice: 75, cat: "吐司類", style: "soft", taste: "plain", diet: "veg", popular: false, yeast: true, note: "", desc: "日本麵粉、老麵種、鮮奶、海鹽" },
+            { name: "砌層吐司：赤丹紅豆", price: "$120", unitPrice: 120, cat: "吐司類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "日本麵粉、層次奶油、赤丹紅豆餡" },
+
+            // === 台式類 ===
+            { name: "蔥之畔", price: "$35", unitPrice: 35, cat: "台式類", style: "soft", taste: "savory", diet: "any", popular: false, yeast: false, note: "", desc: "台式軟麵糰、新鮮青蔥、胡椒鹽、美乃滋" },
+            { name: "布列塔尼・裸種堅果", price: "$42", unitPrice: 42, cat: "台式類", style: "soft", taste: "plain", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "台式軟麵糰、裸麥、綜合堅果" },
+            { name: "葡圓 (5入)", price: "$60", unitPrice: 60, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "台式軟麵糰、葡萄乾、奶油" },
+            { name: "烘壓培根拉絲乳酪夾", price: "$55", unitPrice: 55, cat: "台式類", style: "soft", taste: "savory", diet: "any", popular: false, yeast: false, note: "台灣豬肉", desc: "軟麵糰、台灣培根、莫札瑞拉乳酪" },
+            { name: "美利堅熱堡", price: "$52", unitPrice: 52, cat: "台式類", style: "soft", taste: "savory", diet: "any", popular: false, yeast: false, note: "台灣豬肉", desc: "堡體麵糰、台灣豬肉熱狗、番茄/黃芥末醬" },
+            { name: "日安同話 (5入)", price: "$55", unitPrice: 55, cat: "台式類", style: "soft", taste: "plain", diet: "veg", popular: false, yeast: false, note: "", desc: "台式餐包麵糰、鮮奶、奶油" },
+            { name: "一抹金手撕包 (2入)", price: "$48", unitPrice: 48, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "手撕軟麵糰、奶油、蜂蜜/糖霜" },
+            { name: "熱帶椰香果乾卷", price: "$40", unitPrice: 40, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "軟麵糰、椰子粉、綜合果乾" },
+            { name: "帕瑪金輝乾酪", price: "$40", unitPrice: 40, cat: "台式類", style: "soft", taste: "savory", diet: "veg", popular: false, yeast: false, note: "", desc: "軟麵糰、帕瑪森起司粉、乳酪" },
+            { name: "杏卷奶酥", price: "$40", unitPrice: 40, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "軟麵糰、特調奶酥、杏仁片" },
+            { name: "錦芋", price: "$38", unitPrice: 38, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "軟麵糰、綿密芋泥餡" },
+            { name: "鬆島嶼浪", price: "$38", unitPrice: 38, cat: "台式類", style: "soft", taste: "savory", diet: "any", popular: false, yeast: false, note: "台灣豬肉", desc: "軟麵糰、台灣豬肉鬆、美乃滋" },
+            { name: "井然菠蘿", price: "$30", unitPrice: 30, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "台式軟麵糰、香酥奶油菠蘿皮" },
+            { name: "落花生奶滑夾", price: "$35", unitPrice: 35, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "軟麵糰、花生醬、奶油滑餡" },
+            { name: "赤丹紅豆・あんパン", price: "$35", unitPrice: 35, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "日式軟麵糰、赤丹紅豆粒餡" },
+            { name: "潤奶克林姆・クリーム", price: "$32", unitPrice: 32, cat: "台式類", style: "soft", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "含堅果類", desc: "軟麵糰、香濃牛奶卡士達醬" },
+
+            // === 其他類 & 伴手禮類 ===
+            { name: "可可麻糬子 (5入)", price: "$65", unitPrice: 65, cat: "其他類", style: "gift", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "糯米粉、可可粉、巧克力豆" },
+            { name: "德意志嫩塔", price: "$40", unitPrice: 40, cat: "其他類", style: "gift", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "塔皮、鮮奶、雞蛋、鮮奶油" },
+            { name: "潘尼托納・果萊慶典", price: "$280", unitPrice: 280, cat: "其他類", style: "gift", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "季節限定", desc: "義式發酵麵糰、糖漬果乾、發酵奶油" },
+            { name: "立生布蕾", price: "$68", unitPrice: 68, cat: "伴手禮類", style: "gift", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "鮮奶、蛋黃、鮮奶油、香草籽" },
+            { name: "同話之鈴 (可麗露)", price: "$65", unitPrice: 65, cat: "伴手禮類", style: "gift", taste: "sweet", diet: "veg", popular: false, yeast: false, note: "", desc: "鮮奶、雞蛋、麵粉、蘭姆酒香草風味" }
+        ];
+
+        let answers = { taste: 'all', diet: 'any', style: 'soft' };
+        let currentRecommendations = [];
+        let currentTotal = 0;
+
+        function showStep(stepId) {
+            document.querySelectorAll('.step-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+
+        function startQuiz() {
+            showStep('step1');
+        }
+
+        function restartQuiz() {
+            answers = { taste: 'all', diet: 'any', style: 'soft' };
+            showStep('step0');
+        }
+
+        function selectAnswer(key, value, nextStep) {
+            answers[key] = value;
+            if (nextStep === 'result') {
+                computeRecommendation();
+                showStep('stepResult');
+            } else {
+                showStep('step' + nextStep);
+            }
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function computeRecommendation() {
+            // 1. 依素食條件篩選
+            let filtered = products.filter(p => {
+                if (answers.diet === 'vegan') return p.diet === 'vegan';
+                if (answers.diet === 'veg') return p.diet === 'veg' || p.diet === 'vegan';
+                return true;
+            });
+
+            // 2. 計算匹配分數
+            const scored = filtered.map(p => {
+                let score = 0;
+                if (answers.taste === 'all' || p.taste === answers.taste) score += 2;
+                if (p.style === answers.style) score += 3;
+                if (p.popular) score += 1;
+                return { item: p, score: score + Math.random() * 0.8 };
+            });
+
+            scored.sort((a, b) => b.score - a.score);
+            const selected = scored.slice(0, 4).map(s => s.item);
+            renderCards(selected);
+        }
+
+        function randomPick() {
+            const picked = shuffle(products).slice(0, 4);
+            renderCards(picked);
+            showStep('stepResult');
+        }
+
+        function renderCards(items) {
+            currentRecommendations = items;
+            const container = document.getElementById('productList');
+            container.innerHTML = '';
+            let total = 0;
+
+            items.forEach(item => {
+                total += (item.unitPrice || 0);
+                let badgesHTML = '';
+                if (item.popular) badgesHTML += `<span class="badge badge-pop">人氣商品</span>`;
+                if (item.yeast) badgesHTML += `<span class="badge badge-yeast">魯邦種/天然酵母</span>`;
+                if (item.diet === 'vegan') badgesHTML += `<span class="badge badge-vegan">全素</span>`;
+                if (item.diet === 'veg') badgesHTML += `<span class="badge badge-veg">奶蛋素</span>`;
+                if (item.note) badgesHTML += `<span class="badge badge-note">${item.note}</span>`;
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="product-top">
+                            <span class="product-cat">${item.cat}</span>
+                            <span class="product-price">${item.price}</span>
+                        </div>
+                        <div class="product-name">${item.name}</div>
+                        <div class="product-desc">成分：${item.desc || '嚴選麵粉與天然食材'}</div>
+                    </div>
+                    <div class="badges">${badgesHTML}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            currentTotal = total;
+            document.getElementById('totalAmount').textContent = `$${total}`;
+        }
+
+        // --- Modal 與 Google 試算表串接 ---
+        function openContactModal() {
+            const itemsField = document.getElementById('interestedItems');
+            itemsField.value = currentRecommendations.length
+                ? currentRecommendations.map(item => `${item.name} (${item.price})`).join('、') + ` ｜ 參考總金額：$${currentTotal}`
+                : '尚未選擇特定品項';
+            document.getElementById('formStatus').className = 'form-status';
+            document.getElementById('formStatus').textContent = '';
+            document.getElementById('contactModal').classList.add('open');
+        }
+
+        function closeContactModal() {
+            document.getElementById('contactModal').classList.remove('open');
+        }
+
+        async function submitContactForm() {
+            const nameInput = document.getElementById('customerName');
+            const phoneInput = document.getElementById('customerPhone');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusEl = document.getElementById('formStatus');
+
+            // 手動驗證必填欄位
+            if (!nameInput.value.trim()) {
+                statusEl.className = 'form-status error';
+                statusEl.textContent = '請填寫您的「姓名 / 稱呼」後再送出。';
+                nameInput.focus();
+                return;
+            }
+            if (!phoneInput.value.trim()) {
+                statusEl.className = 'form-status error';
+                statusEl.textContent = '請填寫「聯絡電話 / Line ID」後再送出。';
+                phoneInput.focus();
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '傳送中...';
+            statusEl.className = 'form-status';
+
+            const payload = {
+                timestamp: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }),
+                name: nameInput.value.trim(),
+                phone: phoneInput.value.trim(),
+                email: document.getElementById('customerEmail').value.trim(),
+                items: document.getElementById('interestedItems').value.trim(),
+                total: `$${currentTotal}`,
+                note: document.getElementById('customerNote').value.trim(),
+                taste: answers.taste,
+                diet: answers.diet,
+                style: answers.style
+            };
+
+            try {
+                // 使用 no-cors 與 text/plain 避開瀏覽器 CORS 預檢錯誤
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                statusEl.className = 'form-status success';
+                statusEl.textContent = '✅ 已收到您的聯絡資訊，我們將盡快與您聯繫！';
+                document.getElementById('contactForm').reset();
+            } catch (err) {
+                statusEl.className = 'form-status error';
+                statusEl.textContent = '❌ 傳送失敗，請稍後再試或直接來電 04-24758335。';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '送出聯絡資料';
+            }
+        }
+    </script>
+</body>
+</html>
