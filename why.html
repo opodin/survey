@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Explorer 知識探索所｜生活中的十萬個為什麼</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數 (Design Tokens & Color Palette)
+       ========================================================================== */
+    :root {
+      --primary: #477D9B;         /* 知識藍 */
+      --primary-dark: #36627B;
+      --primary-light: #EBF3F7;
+      --secondary: #79A98A;       /* 成就綠 */
+      --secondary-dark: #5E8B6E;
+      --secondary-light: #EDF5F0;
+      --bg-page: #F4F7F9;         /* 柔和極簡背景 */
+      --bg-card: #FFFFFF;         /* 純白卡片背景 */
+      --text-main: #263746;       /* 深灰藍主文字 */
+      --text-muted: #5A6E7F;      /* 次要說明文字 */
+      --border-light: #E2E8EE;
+      --accent-gold: #E5A93C;     /* 徽章與獎勵金 */
+      --danger: #D96B6B;          /* 錯誤提示紅 */
+      --danger-light: #FDF0F0;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 2px 8px rgba(38, 55, 70, 0.05);
+      --shadow-md: 0 8px 24px rgba(38, 55, 70, 0.08);
+      --shadow-lg: 0 16px 36px rgba(38, 55, 70, 0.12);
+
+      --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --max-width: 1080px;
+    }
+
+    /* 深色模式色彩變數 (Dark Mode Tokens) */
+    [data-theme="dark"] {
+      --primary: #63A4C7;
+      --primary-dark: #4A89AB;
+      --primary-light: #1E3240;
+      --secondary: #79A98A;
+      --secondary-dark: #8EC0A0;
+      --secondary-light: #1E3328;
+      --bg-page: #111921;
+      --bg-card: #1A2530;
+      --text-main: #E6EEF5;
+      --text-muted: #98AAB9;
+      --border-light: #2A3947;
+      --accent-gold: #F0B94D;
+      --danger: #E57A7A;
+      --danger-light: #361F22;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    /* ==========================================================================
+       2. 基礎重置與排版 (Reset & Mobile-First Base)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: var(--transition);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .section {
+      padding: 40px 0;
+    }
+
+    .section-header {
+      margin-bottom: 24px;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       3. 頂部導覽列 (Sticky Header)
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    [data-theme="dark"] .navbar {
+      background: rgba(26, 37, 48, 0.92);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #5C95B5);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(71, 125, 155, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-en {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    .brand-zh {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-page);
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-light);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-status:hover {
+      border-color: var(--primary);
+    }
+
+    .nav-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--primary);
+      flex-shrink: 0;
+      background: var(--primary-light);
+    }
+
+    .nav-level-pill {
+      background: var(--secondary);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+    }
+
+    .nav-points {
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-toggle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-toggle-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .icon-toggle-btn.playing {
+      background: var(--secondary-light);
+      border-color: var(--secondary);
+      color: var(--secondary-dark);
+      animation: pulseMusic 2s infinite;
+    }
+
+    @keyframes pulseMusic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(121, 169, 138, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(121, 169, 138, 0); }
+    }
+
+    /* ==========================================================================
+       4. Hero 主視覺與快速入口 (Hero & Quick Hub)
+       ========================================================================== */
+    .hero {
+      padding: 36px 0 28px;
+      background: linear-gradient(180deg, #FFFFFF 0%, var(--bg-page) 100%);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    [data-theme="dark"] .hero {
+      background: linear-gradient(180deg, #16202A 0%, var(--bg-page) 100%);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #376782 100%);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      bottom: -50px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      font-size: 0.98rem;
+      opacity: 0.92;
+      max-width: 560px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary-hero {
+      background: #FFFFFF;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 13px 24px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-primary-hero:hover {
+      background: #F4F9FC;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary-hero {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 13px 20px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary-hero:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* 四大核心功能導覽卡片 (架構總覽) */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .hub-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .hub-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hub-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .hub-item.green .hub-icon {
+      background: var(--secondary-light);
+      color: var(--secondary-dark);
+    }
+
+    .hub-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .hub-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       5. 熱門挑戰推薦區 (Featured Challenge Banner)
+       ========================================================================== */
+    .featured-banner {
+      background: var(--bg-card);
+      border: 1.5px solid var(--secondary);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .featured-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--secondary-light);
+      color: var(--secondary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      width: fit-content;
+    }
+
+    .featured-content h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 6px 0;
+    }
+
+    .featured-content p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .btn-green {
+      background: var(--secondary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 20px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(121, 169, 138, 0.3);
+    }
+
+    .btn-green:hover {
+      background: var(--secondary-dark);
+    }
+
+    /* ==========================================================================
+       6. 六大知識領域分類網格 (6 Knowledge Categories)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .cat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #C7D7E2;
+    }
+
+    .cat-card.recommended {
+      border: 1.5px solid var(--primary);
+    }
+
+    .cat-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cat-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cat-en {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cat-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .bookmark-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bookmark-btn.saved {
+      background: #FFF6E0;
+      color: var(--accent-gold);
+    }
+
+    [data-theme="dark"] .bookmark-btn.saved {
+      background: #362D18;
+    }
+
+    .cat-questions {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-page);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .cat-questions li {
+      font-size: 0.86rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .cat-questions li::before {
+      content: "?";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .cat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+    }
+
+    .status-pill.cleared {
+      background: var(--secondary-light);
+      color: var(--secondary-dark);
+    }
+
+    .status-pill.pending {
+      background: var(--bg-page);
+      color: var(--text-muted);
+    }
+
+    .btn-start-quiz {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-start-quiz:hover {
+      background: var(--primary-dark);
+    }
+
+    /* ==========================================================================
+       7. 互動闖關面板 (Interactive Quiz Arena - 5 Questions)
+       ========================================================================== */
+    .quiz-section {
+      display: none;
+      padding: 28px 0 48px;
+    }
+
+    .quiz-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quiz-container {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-exit-quiz {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background: var(--bg-page);
+    }
+
+    .btn-exit-quiz:hover {
+      color: var(--text-main);
+      background: var(--border-light);
+    }
+
+    .quiz-cat-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* 5 題進度點與進度條 */
+    .quiz-progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .quiz-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .step-dot {
+      flex: 1;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--border-light);
+      transition: var(--transition);
+    }
+
+    .step-dot.current {
+      background: var(--primary);
+    }
+
+    .step-dot.correct {
+      background: var(--secondary);
+    }
+
+    .step-dot.wrong {
+      background: var(--danger);
+    }
+
+    /* 題目難度與問題標題 */
+    .q-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .diff-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .diff-easy { background: #E6F4EA; color: #2E7D32; }
+    .diff-medium { background: #FFF4E5; color: #B26A00; }
+    .diff-hard { background: #FCE8E6; color: #C5221F; }
+
+    .point-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .question-text {
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+
+    /* 選項按鈕 */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: var(--bg-card);
+      font-size: 0.96rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--secondary);
+      background: var(--secondary-light);
+      color: #1F4E32;
+    }
+
+    [data-theme="dark"] .option-btn.correct {
+      color: #BCE3CA;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: #7A2323;
+    }
+
+    [data-theme="dark"] .option-btn.wrong {
+      color: #F4B8B8;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* 立即答題回饋與三層次知識解析 */
+    .feedback-box {
+      margin-top: 22px;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-page);
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.is-correct {
+      border-color: var(--secondary);
+      background: #F4FAF6;
+    }
+
+    [data-theme="dark"] .feedback-box.is-correct {
+      background: #172920;
+    }
+
+    .feedback-box.is-wrong {
+      border-color: var(--danger);
+      background: #FFF8F8;
+    }
+
+    [data-theme="dark"] .feedback-box.is-wrong {
+      background: #2C1B1D;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .feedback-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .feedback-status.correct { color: var(--secondary-dark); }
+    .feedback-status.wrong { color: var(--danger); }
+
+    .earned-pill {
+      background: var(--secondary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .explanation-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .exp-item {
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      font-size: 0.9rem;
+    }
+
+    .exp-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+
+    .exp-item.life .exp-label {
+      color: var(--secondary-dark);
+      background: var(--secondary-light);
+    }
+
+    .exp-item.deep .exp-label {
+      color: #8A5A00;
+      background: #FFF6E0;
+    }
+
+    .feedback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-retry-q {
+      flex: 1;
+      min-width: 130px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-next-q {
+      flex: 2;
+      min-width: 160px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* 關卡結算畫面 */
+    .summary-card {
+      text-align: center;
+      padding: 16px 8px;
+      display: none;
+    }
+
+    .summary-card.show {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .summary-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--secondary-light);
+      color: var(--secondary-dark);
+    }
+
+    .summary-icon.fail {
+      background: #FFF4E5;
+      color: #B26A00;
+    }
+
+    .summary-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .summary-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--bg-page);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 22px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stat-box strong {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       8. 知識等級與個人成就牆 (Level, Badges, Bookmarks & Data Controls)
+       ========================================================================== */
+    .profile-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .level-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .level-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-avatar-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--secondary);
+      box-shadow: 0 6px 14px rgba(121, 169, 138, 0.28);
+      background: var(--primary-light);
+    }
+
+    .profile-level-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: linear-gradient(135deg, var(--secondary), #5B8C6C);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      border: 2px solid #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .level-emblem {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--secondary), #5B8C6C);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 14px rgba(121, 169, 138, 0.3);
+      flex-shrink: 0;
+    }
+
+    .level-rank-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--secondary-dark);
+      text-transform: uppercase;
+    }
+
+    .level-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .total-pts-box {
+      text-align: right;
+    }
+
+    .total-pts-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .total-pts-box strong {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .xp-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-page);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1px solid var(--border-light);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: var(--radius-full);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .xp-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* 徽章牆 */
+    .sub-block-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 22px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .badge-item {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0.55;
+      filter: grayscale(0.85);
+      transition: var(--transition);
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      filter: none;
+      background: var(--bg-card);
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--secondary-light);
+      color: var(--secondary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .badge-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* 我的收藏主題清單 */
+    .saved-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .saved-chip button {
+      color: var(--primary);
+      font-weight: 800;
+      padding: 2px 4px;
+    }
+
+    .empty-hint {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--bg-page);
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      width: 100%;
+    }
+
+    /* 匯出與重設控制列 */
+    .data-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn-outline {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-card);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-danger-outline {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #F2D0D0;
+      background: var(--bg-card);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--danger);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    [data-theme="dark"] .btn-danger-outline {
+      border-color: #5C2B2E;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-light);
+    }
+
+    /* 社群連結按鈕樣式 */
+    .social-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      margin-top: 6px;
+    }
+
+    .social-link-btn:hover {
+      border-color: var(--primary);
+      background: var(--bg-card);
+      transform: translateY(-1px);
+    }
+
+    .footer-socials {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       9. 自訂對話框與 Toast 通知 (Modal & Toast - No alert/confirm)
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 90%;
+      max-width: 380px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 55, 70, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       10. 頁尾 (Footer)
+       ========================================================================== */
+    footer {
+      margin-top: auto;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-light);
+      padding: 28px 0;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       11. 響應式斷點設計 (Tablet & Desktop Media Queries)
+       ========================================================================== */
+    @media (min-width: 640px) {
+      .hero-card {
+        padding: 44px 40px;
+      }
+      .hero-title {
+        font-size: 2.35rem;
+      }
+      .hub-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .featured-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 28px;
+      }
+      .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .badges-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .summary-actions {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .nav-links {
+        display: flex;
+      }
+      .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .quiz-container {
+        padding: 32px 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-en">Knowledge Explorer</span>
+          <span class="brand-zh">知識探索所</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="#categories">知識分類</a>
+        <a href="#featured">熱門挑戰</a>
+        <a href="#achievements">等級與成就牆</a>
+      </nav>
+
+      <div class="nav-controls">
+        <!-- 背景音樂開關按鈕 -->
+        <button type="button" class="icon-toggle-btn" id="bgmToggleBtn" aria-label="開啟或關閉背景音樂" title="背景音樂：關閉中">
+          <svg id="bgmIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <svg id="bgmIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+
+        <!-- 深色 / 淺色主題切換按鈕 -->
+        <button type="button" class="icon-toggle-btn" id="themeToggleBtn" aria-label="切換深色或淺色模式" title="切換配色模式">
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <a href="#achievements" class="nav-status" title="查看我的知識等級與點數">
+          <img
+            src="https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/db0252dd-6cb0-440f-af8e-f920faeba420/29j4hvre8t6.png"
+            alt="探索者大頭照"
+            class="nav-avatar"
+            onerror="this.onerror=null;this.src='https://placehold.co/80x80/477D9B/FFFFFF?text=ME';"
+          />
+          <span class="nav-level-pill" id="navLevelBadge">新手</span>
+          <span class="nav-points">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+            <span id="navPointsText">0</span> pt
+          </span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 背景音樂播放器 (循環播放) -->
+  <audio id="bgMusicPlayer" loop preload="none">
+    <source src="https://img.ai365.fans/artworks/db0252dd-6cb0-440f-af8e-f920faeba420/19vsal5i33k.mp3" type="audio/mpeg" />
+  </audio>
+
+  <main id="top">
+    <!-- 首頁主視覺 Hero 與架構總覽 -->
+    <section class="hero" id="homeView">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-tag">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/>
+            </svg>
+            生活中的十萬個為什麼
+          </div>
+          <h1 class="hero-title">今天，你知道多少？</h1>
+          <p class="hero-desc">
+            從日常生活的直覺疑問出發，透過每關五題的趣味闖關、白話科學解析與生活案例，一步步解鎖你的知識探索等級。
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary-hero" id="heroStartBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              立即開始挑戰
+            </button>
+            <a href="#categories" class="btn-secondary-hero">瀏覽六大領域</a>
+          </div>
+        </div>
+
+        <!-- 首頁主要功能導覽 -->
+        <div class="hub-grid">
+          <a href="#categories" class="hub-item">
+            <div class="hub-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            </div>
+            <div class="hub-title">知識分類</div>
+            <div class="hub-sub">探索六大知識領域</div>
+          </a>
+
+          <a href="#featured" class="hub-item green">
+            <div class="hub-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+              </svg>
+            </div>
+            <div class="hub-title">熱門挑戰</div>
+            <div class="hub-sub">開始生活知識測驗</div>
+          </a>
+
+          <a href="#categories" class="hub-item">
+            <div class="hub-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 20V10M18 20V4M6 20v-4"></path>
+              </svg>
+            </div>
+            <div class="hub-title">互動闖關</div>
+            <div class="hub-sub">每關五題・答對四題晉級</div>
+          </a>
+
+          <a href="#achievements" class="hub-item green">
+            <div class="hub-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="8" r="7"></circle>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+              </svg>
+            </div>
+            <div class="hub-title">知識等級</div>
+            <div class="hub-sub">查看點數、徽章與收藏</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 互動闖關遊戲區 (點擊挑戰時顯示) -->
+    <section class="quiz-section" id="quizArena" aria-live="polite">
+      <div class="container">
+        <div class="quiz-container">
+          <div class="quiz-topbar">
+            <button type="button" class="btn-exit-quiz" id="exitQuizBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              返回知識首頁
+            </button>
+            <span class="quiz-cat-label" id="quizCategoryTitle">生活科學｜Daily Science</span>
+          </div>
+
+          <!-- 題目進行中畫面 -->
+          <div id="quizPlayArea">
+            <div class="quiz-progress-wrap">
+              <div class="quiz-progress-meta">
+                <span id="quizStepText">第 1 / 5 題</span>
+                <span>晉級門檻：答對 4 題</span>
+              </div>
+              <div class="step-dots" id="stepDots"></div>
+            </div>
+
+            <div class="q-meta-row">
+              <span class="diff-badge diff-easy" id="qDifficultyBadge">簡單</span>
+              <span class="point-hint" id="qPointHint">首次答對 +10 pt / 重新答對 +5 pt</span>
+            </div>
+
+            <h2 class="question-text" id="questionText">題目載入中...</h2>
+
+            <div class="options-list" id="optionsList"></div>
+
+            <!-- 立即回饋與三層解析 -->
+            <div class="feedback-box" id="feedbackBox">
+              <div class="feedback-header">
+                <div class="feedback-status" id="feedbackStatusText">答對了！</div>
+                <span class="earned-pill" id="earnedPointsPill">+10 pt</span>
+              </div>
+
+              <div class="explanation-blocks">
+                <div class="exp-item">
+                  <span class="exp-label">白話解析</span>
+                  <p id="expPlain"></p>
+                </div>
+                <div class="exp-item life">
+                  <span class="exp-label">生活案例</span>
+                  <p id="expLife"></p>
+                </div>
+                <div class="exp-item deep">
+                  <span class="exp-label">深入閱讀</span>
+                  <p id="expDeep"></p>
+                </div>
+              </div>
+
+              <div class="feedback-actions">
+                <button type="button" class="btn-retry-q" id="retryQuestionBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                  </svg>
+                  重新作答本題
+                </button>
+                <button type="button" class="btn-next-q" id="nextQuestionBtn">
+                  下一題
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 五題關卡結算畫面 -->
+          <div class="summary-card" id="quizSummaryArea">
+            <div class="summary-icon" id="summaryIcon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h2 class="summary-title" id="summaryTitle">恭喜通過關卡！</h2>
+            <p class="summary-desc" id="summaryDesc">你成功達成了答對 4 題以上的晉級門檻！</p>
+
+            <div class="summary-stats">
+              <div class="stat-box">
+                <span>答對題數</span>
+                <strong id="sumCorrectCount">4 / 5</strong>
+              </div>
+              <div class="stat-box">
+                <span>本關獲得點數</span>
+                <strong id="sumRoundPoints">+65 pt</strong>
+              </div>
+              <div class="stat-box">
+                <span>通關額外獎勵</span>
+                <strong id="sumBonusPoints">+20 pt</strong>
+              </div>
+            </div>
+
+            <div class="summary-actions">
+              <button type="button" class="btn-outline" id="replayStageBtn">再挑戰一次本關</button>
+              <button type="button" class="btn-green" id="backToMapBtn">繼續探索其他主題</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 熱門挑戰推薦區 -->
+    <section class="section" id="featured">
+      <div class="container">
+        <div class="featured-banner">
+          <div class="featured-content">
+            <span class="featured-badge">★ 優先推薦・熱門首選</span>
+            <h3>1. 生活科學｜Daily Science</h3>
+            <p>為什麼切洋蔥會流眼淚？為什麼冰塊會浮在水上？為什麼微波爐可以加熱食物？從廚房裡的日常現象開啟探索！</p>
+          </div>
+          <button type="button" class="btn-green" onclick="startQuiz('daily-science')">
+            開始 5 題挑戰
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 六大知識分類區 -->
+    <section class="section" id="categories">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge">6 Categories</span>
+          <h2 class="section-title">探索六大知識領域</h2>
+          <p class="section-subtitle">每關精選 5 題（涵蓋簡單、普通、困難），答對 4 題即可晉級並獲得額外通關獎勵。</p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="主題篩選">
+          <button type="button" class="filter-chip active" data-filter="all">全部主題 (6)</button>
+          <button type="button" class="filter-chip" data-filter="unpassed">尚未通關</button>
+          <button type="button" class="filter-chip" data-filter="passed">已通關</button>
+          <button type="button" class="filter-chip" data-filter="bookmarked">已收藏</button>
+        </div>
+
+        <div class="category-grid" id="categoryGrid"></div>
+      </div>
+    </section>
+
+    <!-- 我的收藏與個人成就牆 -->
+    <section class="section" id="achievements">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge">Profile & Achievements</span>
+          <h2 class="section-title">我的收藏與個人成就牆</h2>
+          <p class="section-subtitle">累積知識點數晉升稱號（新手 → 學徒 → 達人 → 專家），解鎖專屬成就徽章。</p>
+        </div>
+
+        <div class="profile-card">
+          <div class="level-header">
+            <div class="level-info">
+              <div class="profile-avatar-wrap">
+                <img
+                  src="https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/db0252dd-6cb0-440f-af8e-f920faeba420/29j4hvre8t6.png"
+                  alt="我的個人大頭照"
+                  class="profile-avatar"
+                  onerror="this.onerror=null;this.src='https://placehold.co/160x160/477D9B/FFFFFF?text=Explorer';"
+                />
+                <span class="profile-level-badge" id="profileLevelShort">Lv.1</span>
+              </div>
+              <div>
+                <div class="level-rank-tag">目前知識等級</div>
+                <div class="level-name" id="profileLevelTitle">知識新手</div>
+                <a href="http://www.linkedin.com/in/tingodin" target="_blank" rel="noopener noreferrer" class="social-link-btn" aria-label="造訪我的 LinkedIn 個人檔案">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                  </svg>
+                  LinkedIn
+                </a>
+              </div>
+            </div>
+            <div class="total-pts-box">
+              <span>累積總點數</span>
+              <strong id="profileTotalPoints">0 pt</strong>
+            </div>
+          </div>
+
+          <div class="xp-bar-bg">
+            <div class="xp-bar-fill" id="xpBarFill"></div>
+          </div>
+          <div class="xp-caption">
+            <span id="xpCurrentLabel">目前 0 pt</span>
+            <span id="xpNextLabel">距離「知識學徒」還需 80 pt</span>
+          </div>
+
+          <!-- 成就徽章牆 -->
+          <h3 class="sub-block-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--secondary-dark)" stroke-width="2.3">
+              <circle cx="12" cy="8" r="7"></circle>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </svg>
+            成就徽章牆 (<span id="unlockedBadgeCount">0</span>/6)
+          </h3>
+          <div class="badges-grid" id="badgesGrid"></div>
+
+          <!-- 收藏主題 -->
+          <h3 class="sub-block-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.3">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            我收藏的知識主題
+          </h3>
+          <div class="saved-list" id="savedTopicsList"></div>
+
+          <!-- 匯出與重設 -->
+          <div class="data-actions">
+            <button type="button" class="btn-outline" id="exportDataBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              匯出學習紀錄 (JSON)
+            </button>
+            <button type="button" class="btn-danger-outline" id="resetDataBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              重設所有進度
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>Knowledge Explorer 知識探索所</strong> — 生活中的十萬個為什麼</p>
+      <p style="margin-top: 4px; font-size: 0.78rem;">原生 HTML / CSS / JavaScript 打造・自動儲存您的本地學習紀錄</p>
+      <div class="footer-socials">
+        <a href="http://www.linkedin.com/in/tingodin" target="_blank" rel="noopener noreferrer" class="social-link-btn" aria-label="LinkedIn 社群連結">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+          </svg>
+          LinkedIn：tingodin
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast 通知容器 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 自訂確認對話框 (取代 confirm/alert) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="modalTitle">確認重設進度？</h3>
+      <p class="modal-body" id="modalBody">這將會清除您所有的點數、通關紀錄、徽章與收藏主題，且無法復原。建議先匯出紀錄備份。</p>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="modalCancelBtn">取消</button>
+        <button type="button" class="btn-danger-outline" id="modalConfirmBtn">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       一、完整題庫資料 (6 大領域 × 每關 5 題，含簡單/普通/困難與三層解析)
+       ========================================================================== */
+    const KNOWLEDGE_CATEGORIES = [
+      {
+        id: 'daily-science',
+        order: 1,
+        title: '生活科學',
+        en: 'Daily Science',
+        recommended: true,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6M10 3v6.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 14h9"/></svg>`,
+        questionsPreview: [
+          '為什麼切洋蔥會流眼淚？',
+          '為什麼冰塊會浮在水上？',
+          '為什麼微波爐可以加熱食物？'
+        ],
+        questions: [
+          {
+            id: 'ds-1',
+            difficulty: 'easy',
+            q: '為什麼切洋蔥的時候，眼睛會忍不住流眼淚？',
+            options: [
+              '洋蔥噴出的微細汁液直接濺進眼睛裡',
+              '細胞破裂釋放含硫氣體，接觸眼球水分形成微弱刺激性酸',
+              '洋蔥散發的強烈辛辣氣味讓鼻腔反射性流淚',
+              '切洋蔥時刀刃摩擦空氣產生靜電刺激眼角膜'
+            ],
+            answer: 1,
+            plain: '切開洋蔥細胞時，原本分開存放的「蒜胺酸酶」與含硫化合物會混合，產生具揮發性的「催淚因子」氣體，飄到眼睛接觸淚水後轉變成微弱的硫酸，刺激眼球分泌淚液沖洗。',
+            life: '下廚前把洋蔥放進冰箱冷藏 20 分鐘，或開抽油煙機、在水中切洋蔥，都能大幅降低酵素活性與氣體揮發。',
+            deep: '洋蔥合成的催淚物質稱為「順式-硫代丙醛-S-氧化物（Syn-propanethial-S-oxide）」，這是植物演化出來防止被昆蟲與動物啃食的化學防禦機制。'
+          },
+          {
+            id: 'ds-2',
+            difficulty: 'easy',
+            q: '大多數物質在固態時會沉入液態中，為什麼冰塊卻會浮在水面上？',
+            options: [
+              '因為結冰過程中冰塊內部包覆了大量氣泡',
+              '因為水的表面張力足以支撐整塊冰的重量',
+              '因為水結冰時分子排列成六角形晶格，體積變大、密度變小',
+              '因為冰塊的溫度比液態水低，冷空氣會產生向上的浮力'
+            ],
+            answer: 2,
+            plain: '水在 4°C 時密度最大；當溫度降到 0°C 結冰時，水分子之間的氫鍵會把分子推開，形成有許多空隙的六角形晶體結構，使得冰的體積膨脹約 9%，密度（約 0.92 g/cm³）小於液態水，因此能浮在水面。',
+            life: '冬天把裝滿水的玻璃瓶放進冷凍庫會爆裂，正是因為水結冰時體積膨脹的緣故。',
+            deep: '這個特性對地球生態至關重要：湖面結冰後浮在表層形成隔熱層，讓水底仍能維持約 4°C 的液態環境，魚類才不會在寒冬被全部凍死。'
+          },
+          {
+            id: 'ds-3',
+            difficulty: 'medium',
+            q: '微波爐並沒有明火或發熱管，它是如何快速把食物加熱的？',
+            options: [
+              '利用紅外線從食物表面向內層慢慢烤熟',
+              '發出高頻電磁波，使食物中的水分子每秒高速震動摩擦生熱',
+              '透過超音波震盪食物容器，再將熱能傳導給食物',
+              '在爐內製造高壓環境，壓縮空氣使其升溫'
+            ],
+            answer: 1,
+            plain: '微波爐內部的磁控管會發出頻率約 2.45 GHz 的微波，這種電磁波會讓食物中帶有正負極性的水分子每秒來回翻轉擺動 24.5 億次，分子之間劇烈摩擦碰撞便產生了熱能。',
+            life: '乾燥的陶瓷盤或不含水的食物（如乾餅乾）放進微波爐幾乎不會變熱，而含水量高的湯品或蔬菜則會迅速滾燙。',
+            deep: '由於金屬會反射微波並產生電弧火花，因此微波爐內絕對不能放入鋁箔紙或金屬餐具；而微波穿透深度約 2～4 公分，厚實食物需靠熱傳導進一步熟透。'
+          },
+          {
+            id: 'ds-4',
+            difficulty: 'medium',
+            q: '為什麼剛從冰箱拿出来的冰飲料罐，過一會兒外壁會布滿小水珠？',
+            options: [
+              '飲料罐的鋁合金材質出現細微滲漏',
+              '罐內冰水透過金屬熱傳導把冷氣「推」出罐外凝結',
+              '周圍空氣中的水蒸氣遇到低溫罐壁，遇冷凝結成液態小水滴',
+              '空氣中的氧氣與氮氣在低溫表面發生化學液化'
+            ],
+            answer: 2,
+            plain: '空氣中隨時含有肉眼看不見的水蒸氣。當溫暖潮濕的空氣接觸到冰冷的飲料罐表面時，空氣溫度驟降，水蒸氣無法繼續維持氣態，便會凝結附著在罐壁上成為水珠。',
+            life: '夏天在冷氣房外戴眼鏡走進室外，鏡片瞬間起霧也是完全相同的「水蒸氣遇冷凝結」原理。',
+            deep: '空氣能容納水蒸氣的上限隨溫度下降而減少，當溫度降至「露點（Dew Point）」以下時，相對濕度達到 100%，凝結現象就會發生。'
+          },
+          {
+            id: 'ds-5',
+            difficulty: 'hard',
+            q: '為什麼不沾鍋（鐵氟龍塗層）能夠讓煎蛋或煎魚不沾黏鍋底？',
+            options: [
+              '塗層表面在加熱時會自動滲出微量的植物油脂',
+              '塗層由極穩定的氟碳鍵構成，表面能極低，幾乎不與食物分子產生吸引力',
+              '塗層具有奈米級多孔結構，能把食物完全懸浮在空氣墊上',
+              '塗層導熱速度極慢，食物底部不會達到蛋白質變性溫度'
+            ],
+            answer: 1,
+            plain: '不沾鍋常用的聚四氟乙烯（PTFE）分子外圍被緊密排列的氟原子包覆，化學性質極度惰性且表面非常光滑，其他物質的分子很難與它產生凡得瓦力或化學鍵結，因此食物不會黏附。',
+            life: '使用不沾鍋時應避免用金屬鍋鏟刮傷塗層，也不要空燒超過 260°C，以免破壞穩定的氟碳結構。',
+            deep: 'PTFE 是目前已知摩擦係數最低的固體材料之一，除了廚具外，也廣泛應用於航太密封件、人工血管與防水透氣薄膜（如 Gore-Tex）。'
+          }
+        ]
+      },
+      {
+        id: 'human-body',
+        order: 2,
+        title: '人體探索',
+        en: 'Human Body',
+        recommended: false,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+        questionsPreview: [
+          '為什麼人會打哈欠？',
+          '為什麼睡覺會做夢？',
+          '味覺和嗅覺有什麼關係？'
+        ],
+        questions: [
+          {
+            id: 'hb-1',
+            difficulty: 'easy',
+            q: '為什麼人疲倦時會打哈欠，甚至看到別人打哈欠也會跟著打？',
+            options: [
+              '大腦需要透過深吸氣來降溫並提升警覺度，同時鏡像神經元引發共情反應',
+              '肺部累積過多氮氣，必須靠張大嘴巴一次排出',
+              '下巴關節長時間沒活動，身體自動進行肌肉伸展',
+              '胃部排空時發出的飢餓反射訊號'
+            ],
+            answer: 0,
+            plain: '現代神經科學研究指出，打哈欠時大幅張口吸氣與臉部肌肉伸展，能促進頭部血液循環、幫助過熱的大腦「散熱降溫」，讓我們重新保持清醒；而看到別人打哈欠會傳染，則是大腦「鏡像神經元」與同理心運作的結果。',
+            life: '通常與我們感情越親近的家人或朋友打哈欠，被「傳染」的機率就越高。',
+            deep: '除了人類，黑猩猩、狗甚至鸚鵡等具有高度社交能力的動物，也都被觀察到存在跨物種或同類間的傳染性哈欠行為。'
+          },
+          {
+            id: 'hb-2',
+            difficulty: 'easy',
+            q: '感冒鼻塞的時候，為什麼吃東西常覺得「食不知味」？',
+            options: [
+              '感冒病毒暫時麻痺了舌頭上的所有味蕾細胞',
+              '我們感受到的食物「風味」有高達 80% 其實來自嗅覺',
+              '發燒會讓口腔唾液停止分泌，無法溶解食物分子',
+              '鼻塞時大腦會自動關閉消化系統的感官訊號'
+            ],
+            answer: 1,
+            plain: '舌頭的味蕾只能辨識酸、甜、苦、鹹、鮮五種基本味道；食物真正豐富的香氣與層次，是咀嚼時氣味分子從口腔後方飄進鼻腔（鼻後嗅覺）所帶來的。鼻塞阻斷了氣流，風味自然大幅消失。',
+            life: '試著捏住鼻子吃一顆草莓軟糖，你只會嚐到甜味；一放開鼻子，草莓香氣就會瞬間湧現。',
+            deep: '這種口腔與鼻腔協同工作的機制稱為「鼻後嗅覺（Retronasal Olfaction）」，是人類能品嚐出數千種料理細節的關鍵。'
+          },
+          {
+            id: 'hb-3',
+            difficulty: 'medium',
+            q: '人每天睡覺都會做夢，做夢最主要發生在哪個睡眠階段？',
+            options: [
+              '剛閉上眼睛準備入睡的前 5 分鐘',
+              '呼吸最慢、最難被叫醒的深層慢波睡眠期',
+              '快速動眼期（REM），此時大腦活動度接近清醒狀態',
+              '只有在做惡夢驚醒前的 10 秒鐘'
+            ],
+            answer: 2,
+            plain: '睡眠會以約 90 分鐘為一個週期循環，其中的「快速動眼期（REM）」大腦皮質高度活躍，正在整理白天的記憶與情緒，生動且具故事性的夢境大多在這個階段產生。',
+            life: '如果你在 REM 睡眠期剛好被鬧鐘叫醒，通常會非常清楚記得剛剛夢見的內容。',
+            deep: '在 REM 睡眠期間，腦幹會暫時抑制全身骨骼肌的運動訊號（肌肉張力消失），這是為了防止我們在睡夢中真的隨著夢境內容揮拳或奔跑而受傷。'
+          },
+          {
+            id: 'hb-4',
+            difficulty: 'medium',
+            q: '運動完隔天肌肉痠痛（延遲性肌肉痠痛），最主要的原因是什麼？',
+            options: [
+              '肌肉裡堆積的乳酸過了 24 小時還沒排掉',
+              '肌纖維產生微小的細微撕裂與隨後的發炎修復反應',
+              '關節滑液在運動時全部蒸發導致骨頭摩擦',
+              '肌肉中的鈣離子完全耗盡造成抽筋後遺症'
+            ],
+            answer: 1,
+            plain: '乳酸通常在運動結束後 1～2 小時內就會被代謝完畢；隔天才出現的痠痛（DOMS），是因為進行不習慣或高強度運動時，肌纖維出現微小損傷，身體啟動發炎與修復機制，讓肌肉變得更強壯。',
+            life: '適度補充蛋白質、充足睡眠與溫和伸展，有助於加速微損傷肌肉的修復。',
+            deep: '特別是「離心收縮」（例如下樓梯或慢慢放下啞鈴）最容易引起肌纖維微小撕裂，這也是肌肥大訓練的核心原理。'
+          },
+          {
+            id: 'hb-5',
+            difficulty: 'hard',
+            q: '為什麼手指泡水太久會變皺，這對人體有什麼演化上的功能？',
+            options: [
+              '皮膚角質層吸飽水膨脹，神經系統主動收縮血管以增加濕滑環境的抓握力',
+              '皮膚油脂被水洗掉後，表皮細胞脫水萎縮產生皺褶',
+              '指尖脂肪層遇水溶解，導致真皮層向下凹陷',
+              '純粹是物理滲透壓造成的被動膨脹，沒有任何生理意義'
+            ],
+            answer: 0,
+            plain: '手指泡水變皺其實是由「自主神經系統」主動控制的！研究發現，起皺的手指紋路就像汽車輪胎的排水溝槽，能把指尖與物體之間的水分排開，讓我們在水下或潮濕環境中抓握東西更穩固。',
+            life: '如果手指神經受損，即使把手泡在水裡再久，皮膚也不會出現皺褶，這證明了它是神經調節的主動反應。',
+            deep: '神經生物學家發現，濕手抓起潮濕彈珠時，手指起皺者的操作速度明顯比手指平滑者更快，這在遠古人類涉水採集食物時具有生存優勢。'
+          }
+        ]
+      },
+      {
+        id: 'nature-earth',
+        order: 3,
+        title: '自然奧秘',
+        en: 'Nature & Earth',
+        recommended: false,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+        questionsPreview: [
+          '為什麼天空是藍色的？',
+          '為什麼會有閃電？',
+          '彩虹是如何形成的？'
+        ],
+        questions: [
+          {
+            id: 'ne-1',
+            difficulty: 'easy',
+            q: '晴朗的白天抬頭看，為什麼天空是藍色的而不是紫色的？',
+            options: [
+              '因為地球表面 70% 是海洋，海水把天空映照成藍色',
+              '大氣層優先散射波長較短的藍光，且人眼對藍光比紫光更敏感',
+              '高空中的臭氧層本身就是深藍色的氣體',
+              '太陽光裡本來就只含有藍色的可見光'
+            ],
+            answer: 1,
+            plain: '太陽光包含紅橙黃綠藍靛紫七種色光。當陽光穿過大氣層時，波長較短的藍光與紫光最容易被空氣分子向四面八方散射（瑞利散射）；雖然紫光波長更短，但太陽光中紫光較少且人眼視錐細胞對藍光更敏感，因此天空呈現蔚藍色。',
+            life: '傍晚夕陽之所以變紅，是因為陽光斜射穿過更厚的大氣層，藍光幾乎被散射光了，只剩波長最長的紅橙光到達眼睛。',
+            deep: '月球沒有大氣層，無法產生瑞利散射，因此太空人在月球上即使是大白天，看到的天空依然是漆黑一片。'
+          },
+          {
+            id: 'ne-2',
+            difficulty: 'easy',
+            q: '雨後天晴時，我們必須面向哪個方向才能看到彩虹？',
+            options: [
+              '面對太陽的方向抬頭看',
+              '背對太陽，面向前方仍有水滴的雲雨區',
+              '正東方，因為地球自轉會把光線折射到東邊',
+              '正西方，只有下午夕陽時才有可能出現彩虹'
+            ],
+            answer: 1,
+            plain: '彩虹是太陽光射入空氣中的小水滴，經過「折射 → 內部反射 → 再折射」色散成七彩光譜後回到我們眼中，因此太陽必須在你的身後，水滴在你的前方，夾角約 42 度時就能看見彩虹。',
+            life: '大晴天用園藝水管背對太陽噴出細水霧，就能在家門口自己製造出一道小彩虹。',
+            deep: '如果光線在水滴內部反射了兩次，就會在主虹外側形成一道顏色順序相反（外紫內紅）、亮度較暗的「副虹（霓）」。'
+          },
+          {
+            id: 'ne-3',
+            difficulty: 'medium',
+            q: '雷雨天為什麼總是「先看到閃電，過幾秒才聽到雷聲」？',
+            options: [
+              '雲層先放電產生閃光，過幾秒後雲層碰撞才發出聲音',
+              '光速（約每秒 30 萬公里）遠快於音速（約每秒 340 公尺）',
+              '人眼的視覺神經傳導速度比聽覺神經快了好幾倍',
+              '雷聲會被高空風吹散，繞遠路才傳到地面'
+            ],
+            answer: 1,
+            plain: '閃電與雷聲其實是同一瞬間產生的：巨大電流瞬間把周圍空氣加熱到約 30,000°C，空氣急劇膨脹發出巨響（雷聲）。因為光跑得幾乎瞬間到達，而聲音每秒只走約 340 公尺，所以會有時間差。',
+            life: '看到閃電後開始默數秒數，每相差 3 秒，就代表閃電距離你大約 1 公里遠（340m × 3 ≈ 1020m）。',
+            deep: '積雨雲內部冰晶與水滴劇烈上下對流摩擦，導致雲頂帶正電、雲底帶負電，當電位差大到擊穿空氣絕緣時，就形成壯觀的閃電放電。'
+          },
+          {
+            id: 'ne-4',
+            difficulty: 'medium',
+            q: '地球有春、夏、秋、冬四季變化，最根本的原因是什麼？',
+            options: [
+              '地球公轉軌道是橢圓形，夏天離太陽比較近、冬天比較遠',
+              '太陽本身的核融合燃燒強度有週期性變化',
+              '地球自轉軸傾斜約 23.5 度，使南北半球受陽光直射的角度隨公轉改變',
+              '月球引力每三個月改變一次地球的海洋洋流方向'
+            ],
+            answer: 2,
+            plain: '地球的自轉軸相對於公轉軌道面傾斜了約 23.5 度。當北半球傾向太陽時，陽光接近直射、白晝變長，就是北半球的夏天；半年後北半球背向太陽、陽光斜射，就是冬天。',
+            life: '其實地球在每年 1 月初（北半球冬天）反而距離太陽最近，可見距離遠近並不是決定四季的主因！',
+            deep: '正因為地軸傾斜，南半球與北半球的季節永遠完全相反：當台灣在 7 月吹冷氣過暑假時，澳洲雪梨正處於寒冷的冬季。'
+          },
+          {
+            id: 'ne-5',
+            difficulty: 'hard',
+            q: '為什麼高海拔的山區（例如玉山山頂）氣溫會比平地冷得多？',
+            options: [
+              '高山上風速太快，把所有熱空氣都吹走了',
+              '高山離太陽雖然近了一點點，但空氣稀薄、無法有效留住地表輻射的熱能',
+              '山頂的岩石與冰雪會主動吸收周圍空氣的熱量',
+              '因為地球內部的地熱傳不到高海拔地區'
+            ],
+            answer: 1,
+            plain: '大氣層的熱量主要不是直接吸收陽光，而是先由地面吸收陽光變暖後，再透過紅外線輻射加熱近地面的空氣。海拔越高，空氣越稀薄、溫室氣體與水氣越少，留不住熱量，且空氣上升膨脹也會降溫。',
+            life: '在對流層中，海拔每上升 1,000 公尺，氣溫大約會下降 6°C（環境直減率），因此爬高山務必洋蔥式穿法保暖。',
+            deep: '大氣溫度的垂直分布並非一路下降：到了平流層因為臭氧吸收紫外線，溫度反而會隨高度上升，這也是民航客機喜愛在平流層底部平穩飛行的原因。'
+          }
+        ]
+      },
+      {
+        id: 'technology',
+        order: 4,
+        title: '科技探索',
+        en: 'Technology',
+        recommended: false,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>`,
+        questionsPreview: [
+          'AI 如何思考？',
+          '網路如何傳遞資料？',
+          '手機如何辨識人臉？'
+        ],
+        questions: [
+          {
+            id: 'tech-1',
+            difficulty: 'easy',
+            q: '生成式 AI（如大型語言模型）是如何「思考」並回答我們的問題的？',
+            options: [
+              '內建一名真人工程師在後台即時打字回覆',
+              '像人類一樣擁有自我意識與真實情感去理解世界',
+              '透過海量文本訓練，根據上下文機率預測下一個最適合出現的字詞',
+              '直接從維基百科複製貼上整段現成文章'
+            ],
+            answer: 2,
+            plain: '大型語言模型並沒有人類的意識，它的核心是龐大的神經網路，在讀過數千億字的文章後學會了語言規律，當你輸入問題時，它會像超級文字接龍一樣，逐字計算並預測最合理、最連貫的回應。',
+            life: '正因為 AI 是依據機率預測文字，當遇到沒學過的冷門問題時，它有時會自信地「一本正經胡說八道」（稱為 AI 幻覺）。',
+            deep: '現代 AI 的突破歸功於「Transformer 架構」與「注意力機制（Attention）」，讓模型能同時理解整篇文章中相距很遠的詞語關聯。'
+          },
+          {
+            id: 'tech-2',
+            difficulty: 'easy',
+            q: '當我們用手機傳送一張高畫質照片給朋友時，網路是如何傳遞這份資料的？',
+            options: [
+              '把整張照片保持完整原貌，像一列火車一次開過去',
+              '將資料切成許多小小的「封包」，各自走最快路徑傳送後再重新組裝',
+              '把照片轉換成雷射光束直接從手機射向對方的手機',
+              '透過電信基地台的藍牙功能一對一接力傳遞'
+            ],
+            answer: 1,
+            plain: '網際網路採用「封包交換（Packet Switching）」技術：照片會被拆解成成千上萬個帶有編號與目的地 IP 的小封包，各自經由光纖、海底電纜或基地台尋找不塞車的路線抵達對方手機，再依編號拼回原圖。',
+            life: '這就像搬家時把大型衣櫃拆成零件分裝進紙箱，就算某輛貨車塞車繞路，最後到了新家依然能完整組裝起來。',
+            deep: '控制封包拆分、重傳遺失資料與確認順序的核心通訊協定就是著名的「TCP/IP」，它是現代網際網路運作的基石。'
+          },
+          {
+            id: 'tech-3',
+            difficulty: 'medium',
+            q: '為什麼高階手機的人臉辨識（如 Face ID）在全黑的房間裡也能準確解鎖？',
+            options: [
+              '螢幕會偷偷發出人眼看不見的紫外線照亮臉部',
+              '透過紅外線投射數萬個不可見光點，建立臉部的 3D 立體深度地圖',
+              '利用前鏡頭的超強夜拍模式把臉部照片調亮',
+              '透過麥克風發出聲納波掃描臉部輪廓'
+            ],
+            answer: 1,
+            plain: '3D 結構光人臉辨識並不依賴可見光拍照，而是用「點陣投影器」向臉部投射超過 30,000 個肉眼看不見的紅外線光點，再由紅外線鏡頭讀取光點變形程度，精準描繪出鼻樑高度、眼窩深度等 3D 模型。',
+            life: '因為比對的是立體深度而非平面照片，所以拿別人的高畫質照片或影片放在手機前，是無法騙過 3D 人臉解鎖的。',
+            deep: '手機內部的神經網路引擎還會進行「活體檢測」與適應性學習，即使你戴上眼鏡、留了鬍子或換了髮型，系統仍能逐步更新特徵並辨識出你。'
+          },
+          {
+            id: 'tech-4',
+            difficulty: 'medium',
+            q: '手機上的 GPS 導航系統是如何知道你現在精確站在地球的哪個位置？',
+            options: [
+              '靠地面電信基地台的 Wi-Fi 訊號強弱猜測位置',
+              '同時接收至少 4 顆軌道衛星的訊號時間差，利用三角測量算出三維座標',
+              '手機內建的指南針與陀螺儀從出廠開始一路累計移動距離',
+              '衛星拍下地面即時照片並用 AI 尋找你的手機'
+            ],
+            answer: 1,
+            plain: 'GPS 衛星本身並不接收你的手機訊號，而是不斷向地球廣播帶有「精確原子鐘時間」的無線電波。手機比對收到訊號的時間差，算出與多顆衛星的距離，就能交會定位出經度、緯度與高度。',
+            life: '走進地下室或高樓林立的狹窄巷弄時，衛星訊號被建築物遮擋或反射，導航藍點就會出現飄移。',
+            deep: '由於衛星在高速飛行且高空重力較弱，根據愛因斯坦的相對論，衛星上的原子鐘每天會比地面快約 38 微秒，系統必須校正相對論效應，否則導航每天會產生超過 10 公里的誤差！'
+          },
+          {
+            id: 'tech-5',
+            difficulty: 'hard',
+            q: '為什麼電子書閱讀器（如 Kindle）的螢幕看起來像真的紙張，而且在強光下也不反光、超省電？',
+            options: [
+              '螢幕背後藏有超微型 LED 燈泡陣列模擬紙張紋理',
+              '採用電子墨水（E-Ink），利用電場控制微膠囊內的黑白帶電粒子移動，翻頁後無需耗電維持畫面',
+              '把真實的薄型再生紙浸泡在液晶溶液裡製成螢幕',
+              '螢幕表面覆蓋了一層永遠不會反射光線的黑洞奈米塗層'
+            ],
+            answer: 1,
+            plain: '電子紙螢幕內部布滿比頭髮還細的微膠囊，裡面裝著帶負電的白色粒子與帶正電的黑色粒子。通電改變正負極時，黑白粒子會上下移動排列出文字；一旦排列完成，即使斷電粒子也不會跑掉，因此翻頁後幾乎零耗電。',
+            life: '因為電子墨水本身不發光，而是靠反射環境光線（和紙張一樣），所以在太陽底下反而看得更清晰，也不會對眼睛造成藍光直射負擔。',
+            deep: '正是因為「雙穩態（Bistable）」特性——只在切換畫面瞬間耗電，電子書充一次電往往能使用數週之久，但缺點是粒子物理移動需要時間，不適合播放高幀率動畫。'
+          }
+        ]
+      },
+      {
+        id: 'history-culture',
+        order: 5,
+        title: '歷史文化',
+        en: 'History & Culture',
+        recommended: false,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>`,
+        questionsPreview: [
+          '古人如何計算時間？',
+          '金字塔如何建造？',
+          '不同文化有哪些有趣差異？'
+        ],
+        questions: [
+          {
+            id: 'hc-1',
+            difficulty: 'easy',
+            q: '在沒有機械鐘錶的古代，古人晚上或陰天看不到太陽時如何計算時間？',
+            options: [
+              '完全無法計算，天黑後大家就只能直接睡覺',
+              '利用水鐘（漏刻）、燃香（香篆）或沙漏等均勻消耗的物理現象計時',
+              '靠觀察貓咪眼睛瞳孔的放大程度精準報時',
+              '派人整晚大聲數數並敲鼓通知全城'
+            ],
+            answer: 1,
+            plain: '白天古人會用「日晷」看太陽影子方位計時；到了晚上或陰雨天，則改用「漏刻」（水滴進刻度容器的速率）或「香篆」（把香粉壓成固定長度的盤香，燒到哪個刻度就是幾更天）來精準掌握時間。',
+            life: '成語「一炷香的時間」大約等於現代的 30 分鐘，正是源自古代以燃香計時的日常生活習慣。',
+            deep: '北宋科學家蘇頌曾建造高達 12 公尺的「水運儀象台」，利用水力驅動擒縱器，集天文觀測、天象演示與自動報時於一體，比歐洲早了兩百多年。'
+          },
+          {
+            id: 'hc-2',
+            difficulty: 'easy',
+            q: '古埃及人建造胡夫金字塔時，是如何把重達數噸的巨石運到高處的？',
+            options: [
+              '使用現代起重機的蒸汽動力雛形直接吊掛',
+              '利用尼羅河洪水把石塊直接浮上金字塔頂端',
+              '動員數萬名工匠，鋪設土石斜坡道並使用木橇與潤濕沙地減少摩擦力拖運',
+              '先在山頂把小石頭用混凝土現場灌漿成巨石'
+            ],
+            answer: 2,
+            plain: '考古學家在採石場與金字塔周圍發現了斜坡遺跡與壁畫紀錄：古埃及人透過尼羅河水運將石材送到工地附近，再用木製雪橇拖行，並在雪橇前方的沙地上潑適量水，讓沙粒凝聚減少阻力，沿著緩坡一步步拉上高處。',
+            life: '在海邊沙灘上走路時，微濕的沙地比乾鬆的沙地硬實好走得多，古埃及人正是巧妙運用了這個物理特性。',
+            deep: '近年考古在金字塔附近發現了完整的工匠村落與麵包坊遺址，證明建造金字塔的並非飢餓的奴隸，而是享有良好飲食（包含牛肉與啤酒）與醫療照顧的專業技術工匠。'
+          },
+          {
+            id: 'hc-3',
+            difficulty: 'medium',
+            q: '為什麼全球絕大多數國家的汽車都靠右行駛，但英國、日本、澳洲卻是靠左行駛？',
+            options: [
+              '因為這些國家的人左撇子比例特別高',
+              '源自中世紀騎士靠左騎馬，方便右手拔劍防禦迎面而來的對手',
+              '為了讓駕駛更容易看到路邊的紅綠燈',
+              '早期汽車方向盤只能安裝在右側的機械限制'
+            ],
+            answer: 1,
+            plain: '古代騎士大多習慣用右手持劍或長矛，因此騎馬走在道路左側時，右手剛好靠近道路中央，一旦遇到敵人能立刻拔劍自衛；英國將此傳統立法保留並傳給大英國協國家，日本則在明治維新引進英國鐵路制度時沿用了靠左通行。',
+            life: '至於法國與美國後來改為靠右行駛，則與拿破崙推廣靠右行軍，以及美國大型貨車車夫習慣坐在左側馬匹上用右手揮鞭有關。',
+            deep: '目前全球約有 65% 的國家採用靠右行駛（左駕車），35% 的國家採用靠左行駛（右駕車），這也是跨國自駕旅行時最需要注意的文化規則差異。'
+          },
+          {
+            id: 'hc-4',
+            difficulty: 'medium',
+            q: '為什麼古代絲綢之路上的駱駝商隊被稱為「沙漠之舟」，牠們的駝峰裡裝的是什麼？',
+            options: [
+              '裝滿可以直接喝的液態純淨水',
+              '儲存高濃度的脂肪組織，代謝時能提供熱量並產生水分',
+              '充滿熱空氣的氣囊，用來幫助散熱',
+              '用來存放貴重絲綢與香料的天然皮囊'
+            ],
+            answer: 1,
+            plain: '許多人以為駝峰裡裝的是水，其實裡面儲存的是厚實的「脂肪」！在缺乏食物的沙漠中，駱駝分解脂肪不僅能獲得能量，每代謝 1 克脂肪還能產生超過 1 克的代謝水，支撐牠們數週不進食。',
+            life: '當駱駝長時間沒吃東西消耗掉脂肪後，原本挺立的駝峰甚至會變得軟趴趴地倒向一邊！',
+            deep: '駱駝真正保水的秘訣在於牠們的紅血球呈橢圓形（一次狂飲 100 公升水也不會脹破）、鼻腔能回收呼氣中的水氣，且體溫能隨環境在 34°C～41°C 間波動以減少流汗。'
+          },
+          {
+            id: 'hc-5',
+            difficulty: 'hard',
+            q: '我們現在每天使用的「一小時 60 分、一分鐘 60 秒」六十進位制，最早是由哪個古文明發明的？',
+            options: [
+              '古希臘人，因為哲學家認為 60 是最完美的幾何數字',
+              '古巴比倫人（繼承蘇美人），因為 60 能被 2、3、4、5、6 等多種數字整除',
+              '古羅馬帝國，為了配合凱撒大帝制定的儒略曆',
+              '古印度數學家，與阿拉伯數字同時發明'
+            ],
+            answer: 1,
+            plain: '距今四千多年前的美索不達米亞蘇美與古巴比倫文明採用六十進位制。60 是一個極好分割的數字（12 個因數），無論要平分成一半（30）、三分之一（20）或四分之一（15）都非常方便，這套系統沿用至今，也影響了圓周 360 度的劃分。',
+            life: '據說古人用一隻手的大拇指去數另外四根手指的 12 個指節，另一隻手每數滿一輪就伸出一根手指（5 根），5 × 12 剛好就是 60！',
+            deep: '古巴比倫人也將白天與黑夜各分為 12 小時（合起來一天 24 小時），這個制度經由古埃及與古希臘天文學家傳承，成為全人類共通的時間語言。'
+          }
+        ]
+      },
+      {
+        id: 'fun-facts',
+        order: 6,
+        title: '趣味百科',
+        en: 'Fun Facts',
+        recommended: false,
+        icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+        questionsPreview: [
+          '反直覺的冷知識',
+          '大自然的奇妙世界紀錄',
+          '生活中的邏輯小謎題'
+        ],
+        questions: [
+          {
+            id: 'ff-1',
+            difficulty: 'easy',
+            q: '【反直覺冷知識】在常溫乾燥的環境下，哪一種食物幾乎「永遠不會過期變質」？',
+            options: [
+              '真空包裝的純鮮奶',
+              '天然純蜂蜜',
+              '無添加防腐劑的全麥吐司',
+              '冷凍庫裡的生鮮雞胸肉'
+            ],
+            answer: 1,
+            plain: '天然純蜂蜜含水量極低（低於 18%）、糖分極高（高滲透壓會吸乾細菌水分）、呈微酸性，且蜜蜂釀蜜時加入的酵素會產生微量過氧化氫，使細菌與黴菌完全無法繁殖。',
+            life: '如果家裡的蜂蜜放久了底部出現白色結晶，那是葡萄糖自然析出的現象，並非變質，隔溫水加熱就會恢復清澈！',
+            deep: '考古學家曾在擁有超過 3,000 年歷史的古埃及法老王陵墓中發現密封陶罐裡的蜂蜜，經過檢驗竟然依然沒有腐壞。'
+          },
+          {
+            id: 'ff-2',
+            difficulty: 'easy',
+            q: '【世界紀錄】地球上體型最龐大的動物「藍鯨」，牠的心臟大約有多大？',
+            options: [
+              '跟一顆籃球差不多大',
+              '跟一台小型汽車（約 180 公斤）差不多大',
+              '跟一座三層樓透天厝一樣大',
+              '因為靠海水浮力生活，心臟只有拳頭大小'
+            ],
+            answer: 1,
+            plain: '成年藍鯨體長可達 30 公尺、重達 150 公噸以上，牠的心臟重約 180 公斤，大小相當於一台高爾夫球車或迷你小汽車，每次跳動就能將超過 200 公升的血液泵送到全身。',
+            life: '藍鯨主動脈的直徑寬到足以讓一個人類小孩在裡面爬行，它的心跳聲在 3 公里外都能用聲納偵測到。',
+            deep: '有趣的是，體型如此龐大的藍鯨，主要食物卻是體長只有幾公分的「南極磷蝦」，每天必須吞食高達 4 公噸的磷蝦才能維持能量。'
+          },
+          {
+            id: 'ff-3',
+            difficulty: 'medium',
+            q: '【反直覺生物】為什麼袋熊（Wombat）大出來的便便是奇特的「正立方體（方塊狀）」？',
+            options: [
+              '因為牠們只吃方形切割的人工飼料',
+              '肛門括約肌是正方形的，直接壓出方塊',
+              '腸道不同部位的彈性與收縮力不均勻，加上極度乾燥脫水塑形，且方形便便不會滾走可當領地記號',
+              '這只是網路流傳的修圖惡作劇，現實中並不存在'
+            ],
+            answer: 2,
+            plain: '澳洲袋熊是自然界唯一能排出方塊便便的動物！科學家發現牠們腸道壁有兩處較硬、兩處較軟的區域，在漫長的消化吸水過程中透過規律收縮把糞便塑造成立方體，這樣堆在石頭上標記領地時才不會滾落。',
+            life: '袋熊一晚大約能排出 80 到 100 顆邊長約 2 公分的小方塊，整齊堆成小金字塔來吸引伴侶或警告入侵者。',
+            deep: '這項研究還曾獲得「搞笑諾貝爾物理學獎」，研究人員認為這種利用軟硬管壁變化製造方形結構的原理，未來可應用於工業製造與醫療診斷。'
+          },
+          {
+            id: 'ff-4',
+            difficulty: 'medium',
+            q: '【邏輯謎題】一間房間裡有 3 盞燈泡，門外有 3 個開關。你只能開門進房間看一次，如何確定每個開關分別控制哪一盞燈？',
+            options: [
+              '把三個開關同時打開，進去就能全部看到',
+              '開第 1 個開關等 5 分鐘後關掉，接著開第 2 個開關後立刻進房：亮著的是 2、溫熱但沒亮的是 1、冰冷的是 3',
+              '這在邏輯上無解，至少必須進房間兩次才行',
+              '透過門縫觀察光線從哪個角度射出來'
+            ],
+            answer: 1,
+            plain: '這道經典邏輯題考驗的是跳脫「只用眼睛看亮不亮」的思維框架！利用白熾燈泡通電發光同時會產生「熱能」的特性，結合「視覺（亮/暗）」與「觸覺（熱/冷）」兩種維度，一次就能區分出三種狀態。',
+            life: '在日常生活中解決問題時，當單一線索不夠用，試著結合時間差或另一種感官特徵，往往能找到巧妙突破口。',
+            deep: '不過這個經典謎題也有時代前提：如果房間裡裝的是發熱極低的現代 LED 燈泡，溫度差異就會變得非常不明顯囉！'
+          },
+          {
+            id: 'ff-5',
+            difficulty: 'hard',
+            q: '【機率反直覺】著名的「生日悖論」指出，一個房間裡至少需要有多少人，就能讓「至少有兩個人同一天生日」的機率超過 50%？',
+            options: [
+              '183 人（一年 365 天的一半）',
+              '99 人',
+              '只需要 23 人',
+              '366 人（根據鴿籠原理）'
+            ],
+            answer: 2,
+            plain: '人們常誤以為是要找「跟我同一天生日的人」，但題目問的是「任意兩人之間」生日相同。23 個人彼此兩兩配對共有 23 × 22 ÷ 2 = 253 組配對機會！因此只需要 23 人，出現相同生日的機率就高達 50.7%。',
+            life: '如果一個班級有 50 位同學，班上至少有兩個人同一天生日的機率甚至高達 97%，幾乎是必然發生的事！',
+            deep: '生日悖論在資訊安全領域非常重要，密碼學家必須防範所謂的「生日攻擊（Birthday Attack）」，確保數位簽章的雜湊函數長度足夠抵抗碰撞機率。'
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       二、等級制度與徽章定義 (Levels & Badges Configuration)
+       ========================================================================== */
+    const LEVELS = [
+      { min: 0,   short: 'Lv.1', title: '知識新手', nextTitle: '知識學徒', nextMin: 80 },
+      { min: 80,  short: 'Lv.2', title: '知識學徒', nextTitle: '知識達人', nextMin: 200 },
+      { min: 200, short: 'Lv.3', title: '知識達人', nextTitle: '知識專家', nextMin: 360 },
+      { min: 360, short: 'Lv.4', title: '知識專家', nextTitle: '最高殿堂', nextMin: 360 }
+    ];
+
+    const BADGES = [
+      {
+        id: 'first-step',
+        title: '好奇心萌芽',
+        desc: '首次答對任意 1 道知識題目',
+        check: (state) => Object.keys(state.solvedQuestions).length >= 1
+      },
+      {
+        id: 'science-starter',
+        title: '生活科學家',
+        desc: '通過優先推薦「生活科學」關卡',
+        check: (state) => state.passedCategories.includes('daily-science')
+      },
+      {
+        id: 'collector',
+        title: '靈感收藏家',
+        desc: '收藏至少 2 個感興趣的知識主題',
+        check: (state) => state.bookmarks.length >= 2
+      },
+      {
+        id: 'half-way',
+        title: '博學探索者',
+        desc: '累積通過 3 個以上的知識領域關卡',
+        check: (state) => state.passedCategories.length >= 3
+      },
+      {
+        id: 'master-mind',
+        title: '知識大滿貫',
+        desc: '全部 6 大知識領域皆成功晉級通關',
+        check: (state) => state.passedCategories.length >= 6
+      },
+      {
+        id: 'expert-rank',
+        title: '百科全書腦',
+        desc: '累積獲得 360 點晉升為「知識專家」',
+        check: (state) => state.points >= 360
+      }
+    ];
+
+    /* ==========================================================================
+       三、狀態管理與 LocalStorage 持久化 (State & Persistence)
+       ========================================================================== */
+    const STORAGE_KEY = 'knowledge_explorer_v1';
+
+    const defaultState = {
+      points: 0,
+      solvedQuestions: {},   // { [questionId]: 'first' | 'retry' }
+      passedCategories: [],  // ['daily-science', ...]
+      bookmarks: ['daily-science'],
+      bestScores: {}         // { [categoryId]: maxCorrectCount }
+    };
+
+    let userState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          points: Number(parsed.points) || 0,
+          solvedQuestions: parsed.solvedQuestions || {},
+          passedCategories: Array.isArray(parsed.passedCategories) ? parsed.passedCategories : [],
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+          bestScores: parsed.bestScores || {}
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch (e) {
+        // 忽略無痕模式儲存限制
+      }
+      renderAllUI();
+    }
+
+    /* ==========================================================================
+       四、互動闖關引擎 (Quiz Game Engine)
+       ========================================================================== */
+    let activeQuiz = {
+      category: null,
+      currentIndex: 0,
+      results: [],          // 每題結果: null | 'correct' | 'wrong'
+      isRetryAttempt: false,
+      roundPoints: 0,
+      hasAnsweredCurrent: false
+    };
+
+    function startQuiz(categoryId) {
+      const category = KNOWLEDGE_CATEGORIES.find(c => c.id === categoryId);
+      if (!category) return;
+
+      activeQuiz = {
+        category,
+        currentIndex: 0,
+        results: new Array(category.questions.length).fill(null),
+        isRetryAttempt: false,
+        roundPoints: 0,
+        hasAnsweredCurrent: false
+      };
+
+      document.getElementById('quizCategoryTitle').textContent = `${category.order}. ${category.title}｜${category.en}`;
+      document.getElementById('quizPlayArea').style.display = 'block';
+      document.getElementById('quizSummaryArea').classList.remove('show');
+
+      const arena = document.getElementById('quizArena');
+      arena.classList.add('active');
+      arena.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const { category, currentIndex, results, isRetryAttempt } = activeQuiz;
+      const qObj = category.questions[currentIndex];
+      const total = category.questions.length;
+
+      activeQuiz.hasAnsweredCurrent = false;
+
+      // 更新步驟文字與進度點
+      document.getElementById('quizStepText').textContent = `第 ${currentIndex + 1} / ${total} 題`;
+      const dotsWrap = document.getElementById('stepDots');
+      dotsWrap.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'step-dot';
+        if (i === currentIndex) dot.classList.add('current');
+        else if (results[i] === 'correct') dot.classList.add('correct');
+        else if (results[i] === 'wrong') dot.classList.add('wrong');
+        dotsWrap.appendChild(dot);
+      }
+
+      // 難度標籤與計分提示
+      const diffBadge = document.getElementById('qDifficultyBadge');
+      const diffMap = {
+        easy: { label: '難度：簡單', cls: 'diff-easy', firstPts: 10, retryPts: 5 },
+        medium: { label: '難度：普通', cls: 'diff-medium', firstPts: 15, retryPts: 8 },
+        hard: { label: '難度：困難', cls: 'diff-hard', firstPts: 20, retryPts: 10 }
+      };
+      const meta = diffMap[qObj.difficulty] || diffMap.easy;
+      diffBadge.textContent = meta.label;
+      diffBadge.className = `diff-badge ${meta.cls}`;
+
+      const alreadySolved = Boolean(userState.solvedQuestions[qObj.id]);
+      const pointHint = document.getElementById('qPointHint');
+      if (alreadySolved) {
+        pointHint.textContent = '本題已獲得過點數（可自由複習練習）';
+      } else if (isRetryAttempt) {
+        pointHint.textContent = `重新作答模式：答對可獲得 +${meta.retryPts} pt`;
+      } else {
+        pointHint.textContent = `首次作答：答對可獲得 +${meta.firstPts} pt`;
+      }
+
+      // 題目文字
+      document.getElementById('questionText').textContent = qObj.q;
+
+      // 選項渲染
+      const optionsList = document.getElementById('optionsList');
+      optionsList.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => handleAnswerSelect(idx));
+        optionsList.appendChild(btn);
+      });
+
+      // 隱藏上一題的解析框
+      const fbBox = document.getElementById('feedbackBox');
+      fbBox.classList.remove('show', 'is-correct', 'is-wrong');
+    }
+
+    function handleAnswerSelect(selectedIndex) {
+      if (activeQuiz.hasAnsweredCurrent) return;
+      activeQuiz.hasAnsweredCurrent = true;
+
+      const { category, currentIndex, isRetryAttempt } = activeQuiz;
+      const qObj = category.questions[currentIndex];
+      const isCorrect = selectedIndex === qObj.answer;
+
+      // 鎖定並標記選項顏色
+      const optionBtns = document.querySelectorAll('#optionsList .option-btn');
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.answer) {
+          btn.classList.add('correct');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      // 計算分數（首次答對 vs 重新答對）
+      const diffPts = {
+        easy: { first: 10, retry: 5 },
+        medium: { first: 15, retry: 8 },
+        hard: { first: 20, retry: 10 }
+      }[qObj.difficulty] || { first: 10, retry: 5 };
+
+      let earned = 0;
+      const fbBox = document.getElementById('feedbackBox');
+      const fbStatus = document.getElementById('feedbackStatusText');
+      const earnedPill = document.getElementById('earnedPointsPill');
+      const retryBtn = document.getElementById('retryQuestionBtn');
+
+      if (isCorrect) {
+        activeQuiz.results[currentIndex] = 'correct';
+        fbBox.classList.add('is-correct');
+        fbStatus.className = 'feedback-status correct';
+        fbStatus.textContent = '✓ 回答正確！太棒了';
+        retryBtn.style.display = 'none';
+
+        if (!userState.solvedQuestions[qObj.id]) {
+          earned = isRetryAttempt ? diffPts.retry : diffPts.first;
+          userState.solvedQuestions[qObj.id] = isRetryAttempt ? 'retry' : 'first';
+          userState.points += earned;
+          activeQuiz.roundPoints += earned;
+          earnedPill.textContent = isRetryAttempt ? `重新答對 +${earned} pt` : `首次答對 +${earned} pt`;
+          earnedPill.style.display = 'inline-block';
+          saveState();
+        } else {
+          earnedPill.textContent = '已收錄知識點';
+          earnedPill.style.display = 'inline-block';
+        }
+      } else {
+        activeQuiz.results[currentIndex] = 'wrong';
+        fbBox.classList.add('is-wrong');
+        fbStatus.className = 'feedback-status wrong';
+        fbStatus.textContent = '✕ 再想一想！看看下方的生活解析';
+        earnedPill.style.display = 'none';
+        retryBtn.style.display = 'inline-flex';
+      }
+
+      // 更新當前進度點顏色
+      const dots = document.querySelectorAll('#stepDots .step-dot');
+      if (dots[currentIndex]) {
+        dots[currentIndex].classList.remove('current', 'correct', 'wrong');
+        dots[currentIndex].classList.add(isCorrect ? 'correct' : 'wrong');
+      }
+
+      // 填入三層次解析內容
+      document.getElementById('expPlain').textContent = qObj.plain;
+      document.getElementById('expLife').textContent = qObj.life;
+      document.getElementById('expDeep').textContent = qObj.deep;
+
+      // 更新下一題按鈕文字
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      const isLast = currentIndex === category.questions.length - 1;
+      nextBtn.innerHTML = isLast
+        ? '查看關卡結算'
+        : `下一題 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+
+      fbBox.classList.add('show');
+    }
+
+    // 重新作答本題
+    document.getElementById('retryQuestionBtn').addEventListener('click', () => {
+      activeQuiz.isRetryAttempt = true;
+      activeQuiz.results[activeQuiz.currentIndex] = null;
+      renderCurrentQuestion();
+    });
+
+    // 前往下一題或結算
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+      const total = activeQuiz.category.questions.length;
+      if (activeQuiz.currentIndex < total - 1) {
+        activeQuiz.currentIndex += 1;
+        activeQuiz.isRetryAttempt = false;
+        renderCurrentQuestion();
+      } else {
+        finishStage();
+      }
+    });
+
+    function finishStage() {
+      const { category, results, roundPoints } = activeQuiz;
+      const correctCount = results.filter(r => r === 'correct').length;
+      const total = category.questions.length;
+      const passed = correctCount >= 4; // 晉級門檻：答對 4 題
+
+      // 更新最高答對紀錄
+      const prevBest = userState.bestScores[category.id] || 0;
+      if (correctCount > prevBest) {
+        userState.bestScores[category.id] = correctCount;
+      }
+
+      // 通關額外獎勵
+      let bonusPoints = 0;
+      const alreadyPassed = userState.passedCategories.includes(category.id);
+      if (passed) {
+        if (!alreadyPassed) {
+          userState.passedCategories.push(category.id);
+          bonusPoints = 30; // 首次晉級獎勵
+        } else {
+          bonusPoints = 10; // 重複通關練習獎勵
+        }
+        userState.points += bonusPoints;
+      }
+
+      saveState();
+
+      // 切換至結算畫面
+      document.getElementById('quizPlayArea').style.display = 'none';
+      const summaryArea = document.getElementById('quizSummaryArea');
+      summaryArea.classList.add('show');
+
+      const sumIcon = document.getElementById('summaryIcon');
+      const sumTitle = document.getElementById('summaryTitle');
+      const sumDesc = document.getElementById('summaryDesc');
+
+      if (passed) {
+        sumIcon.className = 'summary-icon';
+        sumIcon.innerHTML = `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+        sumTitle.textContent = `恭喜通過「${category.title}」！`;
+        sumDesc.textContent = alreadyPassed
+          ? `你再次答對 ${correctCount} 題，展現了穩固的知識實力！`
+          : `你成功達到答對 4 題以上的晉級門檻，解鎖了新的領域成就！`;
+      } else {
+        sumIcon.className = 'summary-icon fail';
+        sumIcon.innerHTML = `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+        sumTitle.textContent = '差一點就晉級囉！';
+        sumDesc.textContent = `本關需答對 4 題以上才能晉級（目前答對 ${correctCount} 題），不妨再挑戰一次！`;
+      }
+
+      document.getElementById('sumCorrectCount').textContent = `${correctCount} / ${total}`;
+      document.getElementById('sumRoundPoints').textContent = `+${roundPoints} pt`;
+      document.getElementById('sumBonusPoints').textContent = `+${bonusPoints} pt`;
+    }
+
+    document.getElementById('exitQuizBtn').addEventListener('click', closeQuizArena);
+    document.getElementById('backToMapBtn').addEventListener('click', () => {
+      closeQuizArena();
+      document.getElementById('categories').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('replayStageBtn').addEventListener('click', () => {
+      if (activeQuiz.category) startQuiz(activeQuiz.category.id);
+    });
+    document.getElementById('heroStartBtn').addEventListener('click', () => {
+      startQuiz('daily-science');
+    });
+
+    function closeQuizArena() {
+      document.getElementById('quizArena').classList.remove('active');
+    }
+
+    /* ==========================================================================
+       五、畫面渲染 (Categories, Level, Badges, Bookmarks)
+       ========================================================================== */
+    let currentFilter = 'all';
+
+    function renderCategories() {
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = '';
+
+      const filtered = KNOWLEDGE_CATEGORIES.filter(cat => {
+        const isPassed = userState.passedCategories.includes(cat.id);
+        const isBookmarked = userState.bookmarks.includes(cat.id);
+        if (currentFilter === 'passed') return isPassed;
+        if (currentFilter === 'unpassed') return !isPassed;
+        if (currentFilter === 'bookmarked') return isBookmarked;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-hint" style="grid-column: 1 / -1; text-align: center;">目前沒有符合此篩選條件的知識主題，試著切換其他分類標籤吧！</div>`;
+        return;
+      }
+
+      filtered.forEach(cat => {
+        const isPassed = userState.passedCategories.includes(cat.id);
+        const isBookmarked = userState.bookmarks.includes(cat.id);
+        const bestScore = userState.bestScores[cat.id] || 0;
+
+        const card = document.createElement('article');
+        card.className = `cat-card ${cat.recommended ? 'recommended' : ''}`;
+
+        const questionsHtml = cat.questionsPreview.map(q => `<li>${q}</li>`).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="cat-top">
+              <div class="cat-header-left">
+                <div class="cat-icon-box">${cat.icon}</div>
+                <div>
+                  <div class="cat-en">${cat.en}${cat.recommended ? ' ・ 優先推薦' : ''}</div>
+                  <h3 class="cat-title">${cat.order}. ${cat.title}</h3>
+                </div>
+              </div>
+              <button type="button" class="bookmark-btn ${isBookmarked ? 'saved' : ''}" data-bookmark="${cat.id}" aria-label="收藏${cat.title}" title="${isBookmarked ? '取消收藏' : '收藏主題'}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <ul class="cat-questions" style="margin-top: 14px;">
+              ${questionsHtml}
+            </ul>
+          </div>
+
+          <div>
+            <div class="cat-meta" style="margin-bottom: 12px;">
+              <span>最佳紀錄：<strong>${bestScore} / 5 題</strong></span>
+              <span class="status-pill ${isPassed ? 'cleared' : 'pending'}">
+                ${isPassed ? '✓ 已晉級通關' : '每關 5 題・4 題晉級'}
+              </span>
+            </div>
+            <button type="button" class="btn-start-quiz" data-start="${cat.id}">
+              ${isPassed ? '再次挑戰複習' : '開始闖關挑戰'}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      // 綁定卡片內的按鈕事件
+      grid.querySelectorAll('[data-start]').forEach(btn => {
+        btn.addEventListener('click', () => startQuiz(btn.getAttribute('data-start')));
+      });
+
+      grid.querySelectorAll('[data-bookmark]').forEach(btn => {
+        btn.addEventListener('click', () => toggleBookmark(btn.getAttribute('data-bookmark')));
+      });
+    }
+
+    // 篩選標籤切換
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.getAttribute('data-filter');
+        renderCategories();
+      });
+    });
+
+    function toggleBookmark(categoryId) {
+      const cat = KNOWLEDGE_CATEGORIES.find(c => c.id === categoryId);
+      if (!cat) return;
+
+      const idx = userState.bookmarks.indexOf(categoryId);
+      if (idx === -1) {
+        userState.bookmarks.push(categoryId);
+        showToast(`已收藏「${cat.title}」主題`);
+      } else {
+        userState.bookmarks.splice(idx, 1);
+        showToast(`已取消收藏「${cat.title}」`);
+      }
+      saveState();
+    }
+
+    function getCurrentLevelInfo(points) {
+      let current = LEVELS[0];
+      for (let i = 0; i < LEVELS.length; i++) {
+        if (points >= LEVELS[i].min) {
+          current = LEVELS[i];
+        }
+      }
+      return current;
+    }
+
+    function renderProfileAndAchievements() {
+      const pts = userState.points;
+      const lvl = getCurrentLevelInfo(pts);
+
+      // 導覽列狀態同步
+      document.getElementById('navLevelBadge').textContent = lvl.title.replace('知識', '');
+      document.getElementById('navPointsText').textContent = pts;
+
+      // 個人等級卡片
+      document.getElementById('profileLevelShort').textContent = lvl.short;
+      document.getElementById('profileLevelTitle').textContent = lvl.title;
+      document.getElementById('profileTotalPoints').textContent = `${pts} pt`;
+      document.getElementById('xpCurrentLabel').textContent = `目前累積 ${pts} pt`;
+
+      let percent = 100;
+      if (lvl.nextMin > lvl.min) {
+        percent = Math.min(100, Math.round(((pts - lvl.min) / (lvl.nextMin - lvl.min)) * 100));
+        const remain = Math.max(0, lvl.nextMin - pts);
+        document.getElementById('xpNextLabel').textContent = `距離「${lvl.nextTitle}」還需 ${remain} pt`;
+      } else {
+        document.getElementById('xpNextLabel').textContent = '已達成最高知識專家殿堂！';
+      }
+      document.getElementById('xpBarFill').style.width = `${percent}%`;
+
+      // 渲染徽章牆
+      const badgesGrid = document.getElementById('badgesGrid');
+      badgesGrid.innerHTML = '';
+      let unlockedCount = 0;
+
+      BADGES.forEach(badge => {
+        const unlocked = badge.check(userState);
+        if (unlocked) unlockedCount++;
+
+        const div = document.createElement('div');
+        div.className = `badge-item ${unlocked ? 'unlocked' : ''}`;
+        div.innerHTML = `
+          <div class="badge-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="${unlocked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="badge-title">${badge.title}</div>
+            <div class="badge-desc">${badge.desc}</div>
+          </div>
+        `;
+        badgesGrid.appendChild(div);
+      });
+      document.getElementById('unlockedBadgeCount').textContent = unlockedCount;
+
+      // 渲染收藏主題列表
+      const savedList = document.getElementById('savedTopicsList');
+      savedList.innerHTML = '';
+
+      if (userState.bookmarks.length === 0) {
+        savedList.innerHTML = `<div class="empty-hint">尚未收藏任何主題，點擊各主題卡片右上角的書籤圖示即可加入收藏！</div>`;
+      } else {
+        userState.bookmarks.forEach(id => {
+          const cat = KNOWLEDGE_CATEGORIES.find(c => c.id === id);
+          if (!cat) return;
+          const chip = document.createElement('div');
+          chip.className = 'saved-chip';
+          chip.innerHTML = `
+            <span style="cursor:pointer;" onclick="startQuiz('${cat.id}')">${cat.order}. ${cat.title}</span>
+            <button type="button" aria-label="移除收藏" onclick="toggleBookmark('${cat.id}')">✕</button>
+          `;
+          savedList.appendChild(chip);
+        });
+      }
+    }
+
+    function renderAllUI() {
+      renderCategories();
+      renderProfileAndAchievements();
+    }
+
+    /* ==========================================================================
+       六、匯出紀錄、重設進度與 Toast 提示 (Export, Reset & Notifications)
+       ========================================================================== */
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    // 匯出 JSON 學習紀錄
+    document.getElementById('exportDataBtn').addEventListener('click', () => {
+      try {
+        const exportPayload = {
+          app: 'Knowledge Explorer 知識探索所',
+          exportedAt: new Date().toISOString(),
+          level: getCurrentLevelInfo(userState.points).title,
+          ...userState
+        };
+        const dataStr = JSON.stringify(exportPayload, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `knowledge-explorer-record-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('已成功匯出您的學習紀錄檔案！');
+      } catch (err) {
+        showToast('匯出時發生錯誤，請稍後再試。');
+      }
+    });
+
+    // 自訂重設確認對話框
+    const confirmModal = document.getElementById('confirmModal');
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      confirmModal.classList.add('open');
+    });
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      confirmModal.classList.remove('open');
+    });
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      userState = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      closeQuizArena();
+      confirmModal.classList.remove('open');
+      showToast('已重設所有點數、徽章與闖關進度');
+    });
+
+    // 初始化渲染
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initBgmControl();
+      renderAllUI();
+    });
+
+    /* ==========================================================================
+       七、深色/淺色主題切換與背景音樂控制 (Theme & BGM Controls)
+       ========================================================================== */
+    const THEME_STORAGE_KEY = 'knowledge_explorer_theme';
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const moonIcon = document.getElementById('themeIconMoon');
+      const sunIcon = document.getElementById('themeIconSun');
+      const themeBtn = document.getElementById('themeToggleBtn');
+      if (moonIcon && sunIcon && themeBtn) {
+        moonIcon.style.display = isDark ? 'none' : 'block';
+        sunIcon.style.display = isDark ? 'block' : 'none';
+        themeBtn.title = isDark ? '切換為淺色模式' : '切換為深色模式';
+      }
+    }
+
+    function initTheme() {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      } catch (e) {}
+
+      if (!savedTheme) {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        savedTheme = prefersDark ? 'dark' : 'light';
+      }
+      applyTheme(savedTheme);
+
+      const themeBtn = document.getElementById('themeToggleBtn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+          try {
+            localStorage.setItem(THEME_STORAGE_KEY, next);
+          } catch (e) {}
+          showToast(next === 'dark' ? '已切換為深色護眼模式' : '已切換為淺色明亮模式');
+        });
+      }
+    }
+
+    function initBgmControl() {
+      const audio = document.getElementById('bgMusicPlayer');
+      const bgmBtn = document.getElementById('bgmToggleBtn');
+      const iconOff = document.getElementById('bgmIconOff');
+      const iconOn = document.getElementById('bgmIconOn');
+      if (!audio || !bgmBtn) return;
+
+      audio.volume = 0.45;
+      let isPlaying = false;
+
+      function updateBgmUI(playing) {
+        isPlaying = playing;
+        bgmBtn.classList.toggle('playing', playing);
+        iconOff.style.display = playing ? 'none' : 'block';
+        iconOn.style.display = playing ? 'block' : 'none';
+        bgmBtn.title = playing ? '背景音樂：播放中（點擊關閉）' : '背景音樂：關閉中（點擊開啟）';
+      }
+
+      bgmBtn.addEventListener('click', () => {
+        if (isPlaying) {
+          audio.pause();
+          updateBgmUI(false);
+          showToast('背景音樂已暫停');
+        } else {
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                updateBgmUI(true);
+                showToast('背景音樂已開啟');
+              })
+              .catch(() => {
+                updateBgmUI(false);
+                showToast('無法播放音訊，請檢查網路連線後再試');
+              });
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
